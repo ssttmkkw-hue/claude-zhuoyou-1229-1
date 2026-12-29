@@ -35,6 +35,7 @@ function setSize(size){
   for(const h of hs){const T=['R','B'].find(T=>seats[T].some(s=>s.ai));if(!T)return toast('人比座位多，先请多出来的人离座');seats[T][seats[T].findIndex(s=>s.ai)]=h}
   S.seats=seats;S.opts.size=size;save();render();
 }
+const swapSeat=(a,b)=>{const x=S.seats[a.T][a.i];S.seats[a.T][a.i]=S.seats[b.T][b.i];S.seats[b.T][b.i]=x};
 function toLobby(){const x=fresh(S.seats,S.opts);x.stage='lobby';x.first=S.stage==='over'?OPP[S.first||'R']:S.first||'R';x.mp=S.mp;x.seen=S.seen;x.rev=S.rev;S=x;save();render()}
 
 
@@ -50,15 +51,17 @@ function setOpt(k,v){
   if(k!=='ai'&&S.stage==='play')return;
   if(k==='size')return S.mp?S.stage==='lobby'&&setSize(v):resize(v);
   S.opts[k]=v;save();render()}
-function resize(k){S.opts.size=k;S.seats=mkSeats(k,{R:S.seats.R.slice(0,k/2),B:S.seats.B.slice(0,k/2)});save();render()}
+function resize(k){const M=solo1();if(M&&M.i>=k/2)swapSeat(M,{T:M.T,i:0});S.opts.size=k;S.seats=mkSeats(k,{R:S.seats.R.slice(0,k/2),B:S.seats.B.slice(0,k/2)});save();render()}
 const allow=uid=>!S.mp||S.mp.host===uid;
 function command(a,d,uid){
   d=d||{};const mp=!!S.mp,seat=S.seats[d.T]&&S.seats[d.T][d.i];
   if(!allow(uid)&&a!=='sit')return;
   switch(a){
-    case'start':if(mp||S.stage!=='setup')return;if(S.seats.R[0].ai||d.n)S.seats.R[0]={n:String(d.n||'').trim().slice(0,8)||soloName(),ai:false};S.err=null;S.stage='pick';save();return render();
-    case'watch':if(mp)return;if(!S.seats.R[0].ai){S.seats.R[0]={ai:true};fillAI(S.seats)}return startGame();
+    case'start':if(mp||S.stage!=='setup')return;{const M=solo1();if(!M||d.n)S.seats[M?M.T:'R'][M?M.i:0]={n:String(d.n||'').trim().slice(0,8)||soloName(),ai:false}}S.err=null;S.stage='pick';save();return render();
+    case'watch':if(mp)return;{const M=solo1();if(M){S.seats[M.T][M.i]={ai:true};fillAI(S.seats)}}return startGame();
     case'go':if(mp||S.stage!=='pick')return;return startGame();
+    case'myseat':{if(mp||S.stage!=='pick'||!seat||!seat.ai)return;const M=solo1();if(!M)return;swapSeat(M,{T:d.T,i:+d.i});save();return render()}
+    case'first':if(mp||S.stage!=='pick'||(d.T!=='R'&&d.T!=='B'))return;S.first=d.T;save();return render();
     case'psize':if(mp||S.stage!=='pick'||!OPTV.size.includes(+d.n))return;return resize(+d.n);
     case'cast':{if(S.stage!=='pick'||!seat||!seat.ai)return;const c=CASTBY[d.id],old=castOf(seat);if(!c)return;
       for(const T of ['R','B'])S.seats[T].forEach((x,i)=>{if(castOf(x)?.id===c.id)S.seats[T][i]=old?{n:old.n,ai:true,ch:old.id,m:x.m}:{ai:true,m:x.m}});

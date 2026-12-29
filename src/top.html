@@ -2,7 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="截码对决">
+<meta name="theme-color" content="#171925">
+<meta name="screen-orientation" content="portrait">
+<meta name="x5-orientation" content="portrait">
 <title>截码对决</title>
 <meta name="claude:search" content="A word-association code game for phones in portrait, one screen with no page scrolling: two teams each guard four secret words, write clues for a three-digit code, decode teammates' clues and intercept the other team. Play solo with AI teammates and opponents, or open a room with a four-digit code so friends join from their own phones; tables of 4, 6 or 8 seats, empty seats filled by AI, and all discussion is public. Illustrated spy characters, glossy gradient buttons, a split red-and-blue scoreboard and a swipeable tutorial; like a party spy or codebreaking board game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +83,9 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .ib.dark{background:var(--gP);color:var(--ink);border-color:var(--line2);box-shadow:var(--hi),var(--sh)}
 .seg{flex:none;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border:1px solid var(--line2);border-radius:14px;background:light-dark(rgba(60,44,12,.08),rgba(0,0,0,.35));box-shadow:inset 0 1px 3px light-dark(rgba(60,44,12,.18),rgba(0,0,0,.6))}
 .seg button{min-height:40px;border:1px solid transparent;border-radius:10px;background:none;font-weight:700;font-size:15px;color:var(--mut);transition:background .12s,color .12s}
+.sws{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sw{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;white-space:nowrap}.sw .seg{flex:1}
 .seg button.on{background:var(--gG);color:#2a1d05;border-color:var(--brass-lo);font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 5px -1px rgba(120,84,20,.7)}
+.sw .seg button.on.R{background:var(--gR);color:#fff;border-color:var(--red3)}.sw .seg button.on.B{background:var(--gB);color:#fff;border-color:var(--blue3)}
 
 /* 记分牌：漆面，两头透出队色，底边一道铜线 */
 #hud{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);background:radial-gradient(90% 190% at 0 0,rgba(205,62,46,.95),rgba(193,58,44,.35) 55%,transparent 78%),radial-gradient(90% 190% at 100% 0,rgba(52,98,196,.98),rgba(45,88,179,.4) 55%,transparent 78%),var(--gK);color:#fff;box-shadow:inset 0 -1px 0 rgba(246,230,182,.5);position:relative;z-index:2}
@@ -113,7 +121,17 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .kw small{display:block;font-family:var(--disp);font-size:22px;line-height:1;color:var(--brass-hi)}
 .kw.hit{outline:2px solid var(--brass);outline-offset:1px}.kw.dim{opacity:.55}
 .kwrow.mini{position:sticky;top:-4px;z-index:2;margin-inline:-16px;padding:6px 16px 8px;background:var(--card);border-block:1px solid var(--line)}.kwrow.mini .kw{display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 2px 4px;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}.kwrow.mini .kw small{font-size:20px}
-.coderow{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+/* 写线索：密码居中成一块，三条线索写在一张电报纸上，三块之间的空隙一样大 */
+.coderow{flex:none;position:relative;isolation:isolate;margin-block:auto;padding-block:6px;display:grid;justify-items:center;gap:12px}
+.coderow>span{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;letter-spacing:.32em;text-indent:.32em;color:light-dark(var(--brass-lo),var(--brass))}
+.coderow>span::before,.coderow>span::after{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}.coderow>span::after{scale:-1 1}
+.coderow::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:300px;height:230px;translate:-50% -50%;pointer-events:none;background:radial-gradient(closest-side,light-dark(rgba(255,250,232,.95),rgba(201,164,92,.2)),transparent)}
+.coderow .code{gap:12px}.coderow .dial{width:58px;height:72px;border-radius:14px;font-size:50px;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -4px 7px rgba(0,0,0,.6),0 0 0 1.5px var(--brass),0 14px 22px -10px rgba(40,28,6,.6)}
+.tele{flex:none;position:relative;margin-bottom:auto;padding:14px 14px 16px;display:grid;gap:8px;border-radius:18px;overflow:hidden;background:var(--grain),linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line2);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.08)),0 18px 30px -20px rgba(40,28,6,.55),0 2px 5px -2px rgba(40,28,6,.25)}
+.tele::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(115deg,var(--red) 0 14px,transparent 14px 22px,var(--blue) 22px 36px,transparent 36px 44px);opacity:.85}
+.tele .clu{gap:3px 10px;padding-top:4px}.tele .clu input{height:52px;padding:0 4px;border:0;border-bottom:1.5px solid var(--line2);border-radius:0;background:none;box-shadow:none;font-size:19px;letter-spacing:.04em;outline:none;transition:border-color .15s,background .15s}
+.tele .clu input::placeholder{font-family:"Noto Sans SC",sans-serif;font-weight:400;font-size:16px;letter-spacing:0}
+.tele .clu input:focus{border-color:var(--brass);background:linear-gradient(0deg,rgba(201,164,92,.16),transparent 70%)}
 .code{display:flex;gap:6px}
 .dial{width:38px;height:46px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.07) 0 47%,rgba(0,0,0,.65) 47% 50.5%,transparent 50.5%),linear-gradient(180deg,#363a4d,#1a1c26 50%,#0b0c11);color:var(--brass-hi);display:grid;place-items:center;font-family:var(--disp);font-size:32px;line-height:1;text-shadow:0 0 10px rgba(230,196,122,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.5),0 0 0 1px var(--brass),0 4px 8px -2px rgba(0,0,0,.45);border:1px solid #000}
 .dial.s{width:30px;height:36px;font-size:24px;border-radius:8px}
@@ -341,6 +359,14 @@ claude-share{display:block}claude-share[hidden]{display:none}.rcode claude-share
 .seat{min-height:44px;padding-block:2px}.seat .av{width:32px;height:32px}.vs.n2 .seat{padding-block:6px;gap:3px}.vs.n2 .seat .av{width:46px;height:46px}.vs.n2 .seat em{display:none}.vs.n3 .seat{min-height:50px}.vs.n3 .seat .av{width:40px;height:40px}.tcol{gap:5px;padding:5px 6px 7px}.rcode>b{font-size:30px}.seg button{min-height:36px}.tables+.hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:700px){.vs .seat{min-height:46px}.vs.n2 .seat{padding-block:4px;gap:2px}.vs .tcol{gap:5px}.sw .seg button{min-height:38px}}
+@media(max-height:650px){.vs.n2 .seat .av{width:38px;height:38px}.vs.n4 .seat{min-height:40px;padding-block:1px}.vs.n4 .seat .av{width:30px;height:30px}.vs+.mdl{min-height:36px}}
+@media(max-height:580px){.vs.n2 .seat .av{width:28px;height:28px}.vs.n4 .seat{min-height:37px}.vs.n4 .seat .av{width:28px;height:28px}}
+@media(max-height:720px){.coderow{gap:9px;padding-block:4px}.coderow .dial{width:50px;height:62px;font-size:43px}.tele .clu input{height:46px}}
+@media(max-height:620px){.coderow{gap:6px;padding-block:0}.coderow .dial{width:42px;height:50px;font-size:35px}.tele{padding:10px 12px 11px;gap:4px}.tele .clu input{height:42px}}
+/* 键盘弹起来时只留三条线索 */
+#app.kb .hg:has(~.tele),#app.kb .coderow{display:none}#app.kb .tele{margin-block:auto;padding-block:8px;gap:2px}#app.kb .tele .clu input{height:42px}#app.kb .ctag{height:38px;min-height:38px}
+@media(max-height:480px){.hg:has(~.tele),.coderow{display:none}.tele{margin-block:auto}}
 </style>
 </head>
 <body>

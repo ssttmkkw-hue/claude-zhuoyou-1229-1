@@ -2,7 +2,7 @@
 /* 旧存档整理：早期版本的共用设备流程、旧的默认难度、旧的讨论和草稿字段 */
 function migrate(){
   delete S.cover;delete S.deal;S.study=S.study||{};S.first=S.first||'R';S.st=S.st||'';
-  if(!S.mp){const all=S.seats.R.concat(S.seats.B),watch=all.every(x=>x.ai);all.forEach((x,i)=>x.ai=watch||i>0)}
+  if(!S.mp){const all=S.seats.R.concat(S.seats.B),h=all.find(x=>!x.ai);all.forEach(x=>x.ai=x!==h)}
   S.opts.size=S.seats.R.length*2;
   if(!S.mp){const leg=x=>/^[RB][1-4]$/.test(x.n);if(S.seats.R.concat(S.seats.B).some(leg)){const keep=T=>S.seats[T].map(x=>leg(x)?(x.ai?null:{...x,n:soloName()}):x);S.seats=mkSeats(S.opts.size,{R:keep('R'),B:keep('B')})}}
   if(S.opts.mv!==2){if(S.opts.ai!=='quick')S.opts.ai='high';S.opts.mv=2}

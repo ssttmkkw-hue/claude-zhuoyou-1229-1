@@ -2,7 +2,7 @@
 const ICONS={
   play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   book:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
-  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.9M12 17h.01"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',full:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.9M12 17h.01"/>',
   send:'<path d="M4 12l16-8-6 16-3-7z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   chat:'<path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/>',redo:'<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4.5 4v5h5"/>',copy:'<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
   next:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
@@ -206,13 +206,15 @@ function modelBtn(){if(!REMOTE||!INFO)return'';const a=[...new Set(S.seats.R.con
   return `<button type="button" class="btn sm mdl" data-sheet="models">${ic('chip')}AI 模型：${a.length>1?'混搭':esc(mdName(a[0]))}${ic('chev')}</button>`}
 const mdSel=(at,cur,lab)=>`<select data-model="${at}" aria-label="${esc(lab)}">${INFO.models.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''} ${m.ok?'':'disabled'}>${esc(m.n)}${m.ok?'':'（没配密钥）'}</option>`).join('')}</select>`;
 function pickView(){
-  const n=S.seats.R.length;
+  const n=S.seats.R.length,M=me()||{T:'R',i:0};
+  const sw=(lab,act,cur)=>`<div class="sw"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${['R','B'].map(T=>`<button type="button" class="${cur===T?'on '+T:''}" data-act="${act}" data-t="${T}" aria-pressed="${cur===T}">${TN[T]}</button>`).join('')}</div></div>`;
   const seat=(T,i)=>{const s=S.seats[T][i],c=castOf(s);
     return s.ai?`<button type="button" class="seat pk ${T}" data-act="cast" data-t="${T}" data-i="${i}" aria-label="${esc(s.n)}，${c?c.tag:'AI'}，点击换人">${avatar(T,i)}<span><b>${esc(s.n)}</b><small>${c?esc(c.tag):'AI'} · 换人</small>${c?`<em>${esc(c.d)}</em>`:''}</span></button>`
       :`<div class="seat me ${T}">${avatar(T,i)}<span><b>${esc(s.n)}</b><small>你</small></span></div>`};
-  const col=T=>`<div class="tcol ${T}"><h3>${TN[T]}<i>${T==='R'?'你的队伍':'对手'}</i></h3>${S.seats[T].map((_,i)=>seat(T,i)).join('')}</div>`;
-  return{team:'N',av:['R',0],title:'挑选阵容',sub:'点一位特工可以换人',
+  const col=T=>`<div class="tcol ${T}"><h3>${TN[T]}<i>${T===M.T?'你的队伍':'对手'}</i></h3>${S.seats[T].map((_,i)=>seat(T,i)).join('')}</div>`;
+  return{team:'N',av:[M.T,M.i],title:'挑选阵容',sub:'点一位特工可以换人',
     pane:`<div class="seg" role="group" aria-label="人数">${[4,6,8].map(k=>`<button type="button" class="${n*2===k?'on':''}" data-act="psize" data-n="${k}" aria-pressed="${n*2===k}">${k} 人场</button>`).join('')}</div>
+      <div class="sws">${sw('我在','side',M.T)}${sw('先手','first',S.first)}</div>
       <div class="tables vs n${n}">${col('R')}${col('B')}<span class="vsb" aria-hidden="true">VS</span></div>
       ${modelBtn()}${errBox()}`,
     bar:`<button type="button" class="btn nar" data-act="setup" aria-label="回主页">${ic('home')}</button><button type="button" class="btn nar" data-sheet="settings" aria-label="对局设置">${ic('gear')}</button><button type="button" class="btn pri" data-act="go">${ic('play')}发密词</button>`};
@@ -247,7 +249,7 @@ function view(){
       return{you:1,team:T,av:[T,ei],title:'轮到你加密',sub:'给三个密词各写一条线索',
         pane:`${histGrid(T,true,c.code)}
           <div class="coderow"><span>本次密码</span>${dials(c.code)}</div>
-          ${c.code.map((k,i)=>`<label class="clu"><i class="abc">${ABC[i]}</i><span class="ctag ${T}">${esc(S.words[T][k-1])}</span><input id="clue-${i}" data-clue="${i}" value="${esc(d[i])}" maxlength="20" autocomplete="off" placeholder="线索 ${ABC[i]}"></label>`).join('')}${sysNote()}`,
+          <div class="tele">${c.code.map((k,i)=>`<label class="clu"><i class="abc">${ABC[i]}</i><span class="ctag ${T}">${esc(S.words[T][k-1])}</span><input id="clue-${i}" data-clue="${i}" value="${esc(d[i])}" maxlength="20" autocomplete="off" placeholder="线索 ${ABC[i]}"></label>`).join('')}</div>${sysNote()}`,
         bar:`${S.log.some(x=>x.talk.length)?`<button type="button" class="btn nar" data-sheet="board-${T}">${ic('chat')}${TN[O]}讨论</button>`:''}<button type="button" class="btn pri" data-act="encrypt" ${wait?'disabled':''}>${ic('send')}${wait?'已发出，等同步…':'发给队友'}</button>`}}
     const mine=!!M&&M.T===T;
     return{team:T,av:[T,ei],title:`${esc(e.n)} 正在写线索`,sub:e.ai?S.err?esc(st):'':TN[T],
@@ -285,8 +287,8 @@ let lastKey='',lastHTML='',lastHud='';
 function render(){
   const app=$('#app'),st=$('#stage');let html;
   if(S.stage==='setup'){app.className='home';html=homeHTML()}
-  else{const v=view(),h=hudHTML();app.className='play';if(h!==lastHud){$('#hud').innerHTML=h;lastHud=h}
-    html=`<div class="band ${v.team}${v.you?' you':''}">${avatar(v.av[0],v.av[1])}<div class="bt" aria-live="polite"><h2>${v.title}</h2>${v.sub?`<p>${v.sub}</p>`:''}</div>${S.stage==='play'?'':`<button type="button" class="ib" data-sheet="tutorial" aria-label="游戏教程">${ic('help')}</button>`}<button type="button" class="ib" data-sheet="menu" aria-label="菜单">${ic('menu')}</button></div><div class="pane">${v.pane}</div>${v.bar?`<div class="bar">${v.bar}</div>`:''}`}
+  else{const v=view(),h=hudHTML();app.className='play'+(app.style.height?' kb':'');if(h!==lastHud){$('#hud').innerHTML=h;lastHud=h}
+    html=`<div class="band ${v.team}${v.you?' you':''}">${avatar(v.av[0],v.av[1])}<div class="bt" aria-live="polite"><h2>${v.title}</h2>${v.sub?`<p>${v.sub}</p>`:''}</div>${S.stage==='play'?'':`<button type="button" class="ib" data-sheet="tutorial" aria-label="游戏教程">${ic('help')}</button>`}${fsBtn()}<button type="button" class="ib" data-sheet="menu" aria-label="菜单">${ic('menu')}</button></div><div class="pane">${v.pane}</div>${v.bar?`<div class="bar">${v.bar}</div>`:''}`}
   const key=[S.gid,S.stage,S.step,S.turn,S.round,S.stage==='play'&&!!aiTask()].join(),ae=document.activeElement;
   /* 正在输入框里打字、画面又没换步骤时，先不重画，免得打断输入法 */
   const typing=key===lastKey&&ae&&ae.tagName==='INPUT'&&st.contains(ae);
@@ -346,14 +348,14 @@ function sheetContent(){
   const row=(attr,cls,icon,t,d)=>`<button type="button" class="mrow" ${attr}><span class="${cls}">${ic(icon)}</span><span>${t}${d?`<small>${d}</small>`:''}</span></button>`;
   const mp=!!S.mp;
   if(sheet==='menu')return['菜单',row('data-sheet="tutorial"','G','book','游戏教程')
-    +row('data-sheet="settings"','','gear','对局设置')+row('data-act="copy"','','copy','复制对局记录')
+    +row('data-sheet="settings"','','gear','对局设置')+fsRow(row)+row('data-act="copy"','','copy','复制对局记录')
     +`<claude-share hidden>${row('','','share','分享这个游戏')}</claude-share>`
     +row('data-act="reset"','R','home',armReset?`再点一次确认：${mp?(isBoss()?'解散房间':'离开房间'):'放弃这局'}`:mp?(isBoss()?'解散房间':'离开房间'):'回到主页',armReset?'':mp?(isBoss()?'所有人都会回到主页':'座位交给 AI'):'放弃当前对局')];
   if(sheet==='tutorial')return['游戏教程',`<div class="tut" id="tut">${TUT.map(p=>`<article aria-label="${p.t}"><h3>${p.t}</h3><div class="pic">${p.pic}</div></article>`).join('')}</div>
     <div class="tnav"><button type="button" class="btn sm" data-tut="-1">上一页</button><span class="pips" id="pips">${TUT.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><button type="button" class="btn sm pri" data-tut="1" id="tnext">下一页</button></div>`];
   if(sheet==='cast'&&castAt&&S.stage==='pick'){const cur=castOf(S.seats[castAt.T][castAt.i]);
     const at=id=>{for(const T of ['R','B'])if(S.seats[T].some(x=>castOf(x)?.id===id))return T;return''};
-    return['换一位特工',`${REMOTE&&INFO?`<label class="fld">AI 模型${mdSel(castAt.T+'-'+castAt.i,seatM(S.seats[castAt.T][castAt.i]),'AI 模型')}</label>`:''}<div class="castl">${CAST.map(c=>{const t=at(c.id),on=cur&&cur.id===c.id;return `<button type="button" class="ccard${on?' on':''}" data-act="cast-pick" data-id="${c.id}" aria-pressed="${!!on}">${face(castAt.T,CLOOK[c.id])}<span><b>${c.n}<i>${c.tag}</i></b><small>${c.d}</small>${t&&!on?`<em class="${t}">已在${TN[t]}，点了就对调</em>`:''}</span></button>`}).join('')}</div>`]}
+    return['换一位特工',`<button type="button" class="btn" data-act="myseat">${ic('group')}我坐这个位置</button>${REMOTE&&INFO?`<label class="fld">AI 模型${mdSel(castAt.T+'-'+castAt.i,seatM(S.seats[castAt.T][castAt.i]),'AI 模型')}</label>`:''}<div class="castl">${CAST.map(c=>{const t=at(c.id),on=cur&&cur.id===c.id;return `<button type="button" class="ccard${on?' on':''}" data-act="cast-pick" data-id="${c.id}" aria-pressed="${!!on}">${face(castAt.T,CLOOK[c.id])}<span><b>${c.n}<i>${c.tag}</i></b><small>${c.d}</small>${t&&!on?`<em class="${t}">已在${TN[t]}，点了就对调</em>`:''}</span></button>`}).join('')}</div>`]}
   if(sheet==='models'&&REMOTE&&INFO)return['AI 模型',`<label class="fld">全部一起换${mdSel('all',S.opts.model||INFO.def,'全部 AI 的模型')}</label><p class="sec">单独指定</p><div class="mdls">${['R','B'].map(T=>S.seats[T].map((s,i)=>s.ai?`<label>${avatar(T,i)}<b>${esc(s.n)}</b>${mdSel(T+'-'+i,seatM(s),s.n+'的模型')}</label>`:'').join('')).join('')}</div>`];
   if(sheet==='code')return['需要访问码',`<div class="chatin"><input id="ac-code" autocomplete="off" maxlength="40" placeholder="访问码" aria-label="访问码"><button type="button" class="btn pri" data-act="access">进入</button></div>`];
   if(sheet==='settings')return['对局设置',settingsBody()];
@@ -400,6 +402,9 @@ document.addEventListener('click',async ev=>{
   if(['start','watch','go','reroll','dealt','ff','hold-go','hold-wait','retry','guess','again','mp-start'].includes(a))return cmd(a);
   if(a==='psize'||a==='size')return a==='size'?cmd('opt',{k:'size',v:+b.dataset.n}):cmd(a,{n:+b.dataset.n});
   if(a==='cast'){if(S.stage!=='pick')return;castAt={T:b.dataset.t,i:+b.dataset.i};return openSheet('cast')}
+  if(a==='first')return cmd('first',{T:b.dataset.t});
+  if(a==='side'){const M=me(),T=b.dataset.t;return M&&M.T!==T?cmd('myseat',{T,i:M.i}):undefined}
+  if(a==='myseat'){if(!castAt)return;cmd('myseat',{...castAt});sheet=null;return renderSheet()}
   if(a==='cast-pick'){if(!castAt)return;cmd('cast',{...castAt,id:b.dataset.id});sheet=null;return renderSheet()}
   if(a==='access'){lsSet(CODE,($('#ac-code')?.value||'').trim());sheet=null;renderSheet();net='wait';wsTry=0;return wsOpen()}
   if(a==='encrypt'){const cl=checkClues(loc().draft,S.turn);if(!Array.isArray(cl)){$('#clue-'+cl.i)?.focus();return toast(cl.m)}return act({t:'encrypt',clues:cl})}

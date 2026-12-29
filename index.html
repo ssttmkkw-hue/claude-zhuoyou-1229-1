@@ -2,7 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="截码对决">
+<meta name="theme-color" content="#171925">
+<meta name="screen-orientation" content="portrait">
+<meta name="x5-orientation" content="portrait">
 <title>截码对决</title>
 <meta name="claude:search" content="A word-association code game for phones in portrait, one screen with no page scrolling: two teams each guard four secret words, write clues for a three-digit code, decode teammates' clues and intercept the other team. Play solo with AI teammates and opponents, or open a room with a four-digit code so friends join from their own phones; tables of 4, 6 or 8 seats, empty seats filled by AI, and all discussion is public. Illustrated spy characters, glossy gradient buttons, a split red-and-blue scoreboard and a swipeable tutorial; like a party spy or codebreaking board game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +83,9 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .ib.dark{background:var(--gP);color:var(--ink);border-color:var(--line2);box-shadow:var(--hi),var(--sh)}
 .seg{flex:none;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border:1px solid var(--line2);border-radius:14px;background:light-dark(rgba(60,44,12,.08),rgba(0,0,0,.35));box-shadow:inset 0 1px 3px light-dark(rgba(60,44,12,.18),rgba(0,0,0,.6))}
 .seg button{min-height:40px;border:1px solid transparent;border-radius:10px;background:none;font-weight:700;font-size:15px;color:var(--mut);transition:background .12s,color .12s}
+.sws{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sw{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;white-space:nowrap}.sw .seg{flex:1}
 .seg button.on{background:var(--gG);color:#2a1d05;border-color:var(--brass-lo);font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 5px -1px rgba(120,84,20,.7)}
+.sw .seg button.on.R{background:var(--gR);color:#fff;border-color:var(--red3)}.sw .seg button.on.B{background:var(--gB);color:#fff;border-color:var(--blue3)}
 
 /* 记分牌：漆面，两头透出队色，底边一道铜线 */
 #hud{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);background:radial-gradient(90% 190% at 0 0,rgba(205,62,46,.95),rgba(193,58,44,.35) 55%,transparent 78%),radial-gradient(90% 190% at 100% 0,rgba(52,98,196,.98),rgba(45,88,179,.4) 55%,transparent 78%),var(--gK);color:#fff;box-shadow:inset 0 -1px 0 rgba(246,230,182,.5);position:relative;z-index:2}
@@ -113,7 +121,17 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .kw small{display:block;font-family:var(--disp);font-size:22px;line-height:1;color:var(--brass-hi)}
 .kw.hit{outline:2px solid var(--brass);outline-offset:1px}.kw.dim{opacity:.55}
 .kwrow.mini{position:sticky;top:-4px;z-index:2;margin-inline:-16px;padding:6px 16px 8px;background:var(--card);border-block:1px solid var(--line)}.kwrow.mini .kw{display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 2px 4px;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}.kwrow.mini .kw small{font-size:20px}
-.coderow{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+/* 写线索：密码居中成一块，三条线索写在一张电报纸上，三块之间的空隙一样大 */
+.coderow{flex:none;position:relative;isolation:isolate;margin-block:auto;padding-block:6px;display:grid;justify-items:center;gap:12px}
+.coderow>span{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;letter-spacing:.32em;text-indent:.32em;color:light-dark(var(--brass-lo),var(--brass))}
+.coderow>span::before,.coderow>span::after{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--brass))}.coderow>span::after{scale:-1 1}
+.coderow::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:300px;height:230px;translate:-50% -50%;pointer-events:none;background:radial-gradient(closest-side,light-dark(rgba(255,250,232,.95),rgba(201,164,92,.2)),transparent)}
+.coderow .code{gap:12px}.coderow .dial{width:58px;height:72px;border-radius:14px;font-size:50px;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -4px 7px rgba(0,0,0,.6),0 0 0 1.5px var(--brass),0 14px 22px -10px rgba(40,28,6,.6)}
+.tele{flex:none;position:relative;margin-bottom:auto;padding:14px 14px 16px;display:grid;gap:8px;border-radius:18px;overflow:hidden;background:var(--grain),linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line2);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.08)),0 18px 30px -20px rgba(40,28,6,.55),0 2px 5px -2px rgba(40,28,6,.25)}
+.tele::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(115deg,var(--red) 0 14px,transparent 14px 22px,var(--blue) 22px 36px,transparent 36px 44px);opacity:.85}
+.tele .clu{gap:3px 10px;padding-top:4px}.tele .clu input{height:52px;padding:0 4px;border:0;border-bottom:1.5px solid var(--line2);border-radius:0;background:none;box-shadow:none;font-size:19px;letter-spacing:.04em;outline:none;transition:border-color .15s,background .15s}
+.tele .clu input::placeholder{font-family:"Noto Sans SC",sans-serif;font-weight:400;font-size:16px;letter-spacing:0}
+.tele .clu input:focus{border-color:var(--brass);background:linear-gradient(0deg,rgba(201,164,92,.16),transparent 70%)}
 .code{display:flex;gap:6px}
 .dial{width:38px;height:46px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.07) 0 47%,rgba(0,0,0,.65) 47% 50.5%,transparent 50.5%),linear-gradient(180deg,#363a4d,#1a1c26 50%,#0b0c11);color:var(--brass-hi);display:grid;place-items:center;font-family:var(--disp);font-size:32px;line-height:1;text-shadow:0 0 10px rgba(230,196,122,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.5),0 0 0 1px var(--brass),0 4px 8px -2px rgba(0,0,0,.45);border:1px solid #000}
 .dial.s{width:30px;height:36px;font-size:24px;border-radius:8px}
@@ -341,6 +359,14 @@ claude-share{display:block}claude-share[hidden]{display:none}.rcode claude-share
 .seat{min-height:44px;padding-block:2px}.seat .av{width:32px;height:32px}.vs.n2 .seat{padding-block:6px;gap:3px}.vs.n2 .seat .av{width:46px;height:46px}.vs.n2 .seat em{display:none}.vs.n3 .seat{min-height:50px}.vs.n3 .seat .av{width:40px;height:40px}.tcol{gap:5px;padding:5px 6px 7px}.rcode>b{font-size:30px}.seg button{min-height:36px}.tables+.hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:700px){.vs .seat{min-height:46px}.vs.n2 .seat{padding-block:4px;gap:2px}.vs .tcol{gap:5px}.sw .seg button{min-height:38px}}
+@media(max-height:650px){.vs.n2 .seat .av{width:38px;height:38px}.vs.n4 .seat{min-height:40px;padding-block:1px}.vs.n4 .seat .av{width:30px;height:30px}.vs+.mdl{min-height:36px}}
+@media(max-height:580px){.vs.n2 .seat .av{width:28px;height:28px}.vs.n4 .seat{min-height:37px}.vs.n4 .seat .av{width:28px;height:28px}}
+@media(max-height:720px){.coderow{gap:9px;padding-block:4px}.coderow .dial{width:50px;height:62px;font-size:43px}.tele .clu input{height:46px}}
+@media(max-height:620px){.coderow{gap:6px;padding-block:0}.coderow .dial{width:42px;height:50px;font-size:35px}.tele{padding:10px 12px 11px;gap:4px}.tele .clu input{height:42px}}
+/* 键盘弹起来时只留三条线索 */
+#app.kb .hg:has(~.tele),#app.kb .coderow{display:none}#app.kb .tele{margin-block:auto;padding-block:8px;gap:2px}#app.kb .tele .clu input{height:42px}#app.kb .ctag{height:38px;min-height:38px}
+@media(max-height:480px){.hg:has(~.tele),.coderow{display:none}.tele{margin-block:auto}}
 </style>
 </head>
 <body>
@@ -439,7 +465,9 @@ const isHost=()=>SERVER?true:REMOTE?false:!S.mp||!!(R&&R.host);
 const isBoss=()=>!S.mp||(REMOTE?S.mp.host===myUid:!!(R&&R.host));
 const seatOf=uid=>{for(const T of['R','B']){const i=S.seats[T].findIndex(s=>s.uid===uid);if(i>=0)return{T,i}}return null};
 /* 我坐在哪：单人时是红队第一个座位，房间里按账号找 */
-const me=()=>S.mp?(myUid?seatOf(myUid):null):(S.seats.R[0].ai?null:{T:'R',i:0});
+/* 单人局里真人只有一位，坐哪队哪个位置都行 */
+const solo1=()=>{for(const T of ['R','B']){const i=S.seats[T].findIndex(s=>!s.ai);if(i>=0)return{T,i}}return null};
+const me=()=>S.mp?(myUid?seatOf(myUid):null):solo1();
 const isMe=s=>S.mp?!!s.uid&&s.uid===myUid:!s.ai;
 const canSee=T=>S.stage==='over'||watching()||(me()||{}).T===T;
 const names=T=>S.seats[T].map(s=>s.n).join('、');
@@ -480,8 +508,10 @@ function planClues(T,c,rd){const st=(S.study||{})[T];if(!st||!st.set)return null
 /* 预演过的成串线索：四个词各一条，同一串一局只用一次，否则对手能从旧位置推出新位置 */
 function planSeries(T,c,n=3){const old=S.hist[T].flat().map(h=>h.t);
   return((S.study||{})[T]?.ser||[]).filter(m=>!m.some(t=>old.includes(t))).map(m=>validSet(c.map(k=>m[k-1]),T,c)).filter(Boolean).slice(0,n)}
+/* 一组的线索里正好有另一组的密词时，这两组不同场，免得看着像泄密 */
+const SETTXT=SETS.map(s=>JSON.stringify([s.p,s.l,s.q,s.e,s.m])),clash=(i,ex)=>ex.some(w=>SETTXT[i].includes(w))||SETS.some((s,j)=>s.w.some(w=>ex.includes(w))&&SETS[i].w.some(w=>SETTXT[j].includes(w)));
 function pickSet(len,ex){
-  let used=lsGet('jiema4-sets',[]);const pool=SETS.map((_,i)=>i).filter(i=>SETS[i].w[0].length===len&&!ex.some(w=>SETS[i].w.includes(w)));
+  let used=lsGet('jiema4-sets',[]);const pool=SETS.map((_,i)=>i).filter(i=>SETS[i].w[0].length===len&&!ex.some(w=>SETS[i].w.includes(w))&&!clash(i,ex));
   let fr=pool.filter(i=>!used.includes(i));if(!fr.length){used=used.filter(i=>!pool.includes(i));fr=pool}
   const i=shuffle(fr)[0];if(i==null)return null;lsSet('jiema4-sets',used.concat(i).slice(-SETS.length+2));return i}
 function deal(){
@@ -490,9 +520,9 @@ function deal(){
   const a=pickSet(len,[]),b=a==null?null:pickSet(len,SETS[a].w);if(b!=null){setTeam('R',a);setTeam('B',b);return}
   S.study={};S.words.R=pick4([],len);S.words.B=pick4(S.words.R,len)}
 function reroll(){
-  const len=S.words.B[0].length,ex=S.words.B.concat(S.words.R);delete S.study.R;
-  const i=S.study.B&&S.study.B.set?pickSet(len,ex):null;
-  if(i!=null)setTeam('R',i);else S.words.R=pick4(ex,len)}
+  const T=(me()||{T:'R'}).T,O=OPP[T],len=S.words[O][0].length,ex=S.words[O].concat(S.words[T]);delete S.study[T];
+  const i=S.study[O]&&S.study[O].set?pickSet(len,ex):null;
+  if(i!=null)setTeam(T,i);else S.words[T]=pick4(ex,len)}
 function startGame(){
   ['R','B'].forEach(T=>S.seats[T].forEach((s,i)=>s.n=String(s.n||'').trim()||T+(i+1)));
   if(sampleState!=='ok'){S.err='还没连上 AI，暂时不能开局。';return render()}
@@ -520,15 +550,18 @@ function ahead(){
   if(!isHost()||sampleState!=='ok'||!sample||!S.cur||!S.cur.clues)return;
   const c=S.cur,T=S.turn;if(!AH||AH.c!==c)AH={c,dec:null,int:null};
   if(!AH.dec&&!group('decode').human)AH.dec=(AH.pre||Promise.resolve(null)).then(r=>r||aiGuess(T,true,c.clues,deep()?'complex':'default',false,group('decode').seat.m)).catch(e=>({err:e}));
+  if(!AH.int&&c.ix)AH.int={msgs:c.ix.m.map(m=>({...m,end:true})),code:c.ix.k,err:null,done:true};
   if(!AH.int&&canIntercept()&&!group('intercept').human){const x={msgs:[],code:null,err:null,done:false};AH.int=x;
-    aiDebate(T,c,x).then(k=>{x.code=k},e=>{x.err=e}).finally(()=>{x.done=true})}
+    aiDebate(T,c,x).then(k=>{x.code=k;c.ix={k,m:x.msgs.map(({who,team,i,alt,st,text})=>({who,team,i,alt,st,text}))};if(S.cur===c)save()},e=>{x.err=e}).finally(()=>{x.done=true})}
 }
 const pace=()=>window.JM_PACE==null?1:+window.JM_PACE,nap=ms=>new Promise(r=>setTimeout(r,ms*pace()));
 let FF=false,HOLD=null;
 /* 把后台攒好的讨论逐字演出来；后台还没说到的地方就跟着等 */
 async function playTalk(x,c){
-  c.talk=[];delete c.hold;FF=false;
-  for(let i=0;;i++){
+  /* 页面更新或刷新过：说完的几句留着，从断的地方接着放 */
+  let k=0;if(x.done&&!x.err)while(c.talk&&c.talk[k]&&x.msgs[k]&&c.talk[k].text===x.msgs[k].text)k++;
+  c.talk=(c.talk||[]).slice(0,k);FF=false;
+  for(let i=k;;i++){
     while(!x.msgs[i]&&!x.done)await nap(60);
     if(S.cur!==c)throw new Error('stale');
     const m=x.msgs[i];if(!m)break;
@@ -549,7 +582,7 @@ async function playTalk(x,c){
 /* 讨论播完先别揭晓，留够时间看完；可以直接揭晓，也可以按住慢慢看 */
 async function holdReveal(c){
   if(!pace())return;const last=(c.talk[c.talk.length-1]||{}).text||'';
-  c.hold={left:Math.max(6,Math.min(12,Math.round(5+last.length/16))),pause:false};HOLD={go:false};S.st='';if(S.mp||SERVER)pushState();render();
+  c.hold={left:c.hold&&c.hold.left||Math.max(6,Math.min(12,Math.round(5+last.length/16))),pause:!!(c.hold&&c.hold.pause)};HOLD={go:false};S.st='';if(S.mp||SERVER)pushState();render();
   while(!HOLD.go&&c.hold.left>0){for(let k=0;k<10&&!HOLD.go;k++)await nap(100);if(S.cur!==c)throw new Error('stale');
     if(!c.hold.pause){c.hold.left--;const n=$('#hold-n');if(n)n.textContent=c.hold.left>0?`（${c.hold.left}）`:'';if(S.mp||SERVER)pushState()}}
   HOLD=null;delete c.hold;
@@ -567,7 +600,7 @@ function closeStale(){if(['chat','talk','note'].includes(sheet)||(/^board/.test(
 function go(step){
   S.step=step;S.err=null;S.st='';$('#toast').textContent='';closeStale();
   if(step==='encrypt'){AH=null;const x=preOf(S.turn);S.cur={code:x?x.code.slice():randCode(),clues:null,dec:null,int:null}}
-  if(step==='reveal')settle();
+  if(step==='reveal'){delete S.cur.hold;settle()}
   boardTab=null;save();render();toStage();if(step==='decode')ahead();runAI();
   if(step==='reveal'){aiBanter();if(!isOver()&&!ended()&&S.round<S.opts.max)prewarm(S.turn,S.round+1)}
 }
@@ -879,7 +912,7 @@ function aiTask(){
   if(S.step==='encrypt'&&encOf(T).ai)return{who:`${encOf(T).n} 正在写线索`,run:async()=>{const x=preOf(T);let r=null;if(x&&x.code.join()===S.cur.code.join()){if(x.st)setStatus(x.st);r=await x.p}delete PRE[T];const t0=Date.now();if(!r)r=await aiEncrypt(T);if(Date.now()-t0<1500)await act2(3400);const c=S.cur;return()=>{c.clues=r.clues;c.note=r.note;AH={c,dec:null,int:null,pre:x&&x.dec||null};afterEncrypt()}}};
   if(S.step!=='intercept'&&S.step!=='decode')return null;
   const g=group(S.step);if(g.human)return null;
-  if(S.step==='intercept')return{who:`${TN[O]}正在商量截获`,run:async()=>{const c=S.cur;ahead();const x=AH&&AH.c===c&&AH.int;if(!x)throw new Error('还没连上');try{await playTalk(x,c)}catch(e){if(AH&&AH.int===x)AH.int=null;throw e}await holdReveal(c);return()=>{c.int=x.code||randCode();go('reveal')}},guess:()=>{S.cur.int=randCode();go('reveal')}};
+  if(S.step==='intercept')return{who:`${TN[O]}正在商量截获`,run:async()=>{const c=S.cur;ahead();const x=AH&&AH.c===c&&AH.int;if(!x)throw new Error('还没连上');try{await playTalk(x,c)}catch(e){if(AH&&AH.int===x)AH.int=null;throw e}await holdReveal(c);return()=>{c.int=x.code||randCode();delete c.ix;go('reveal')}},guess:()=>{S.cur.int=randCode();go('reveal')}};
   return{who:`${g.seat.n} 正在解读线索`,run:async()=>{const c=S.cur;ahead();const p=AH&&AH.c===c&&AH.dec;if(!p)throw new Error('还没连上');const[r]=await Promise.all([p,act2(4800)]);if(r.err){if(AH)AH.dec=null;throw r.err}return()=>{c.dec=r.code;afterDecode()}},guess:()=>{S.cur.dec=randCode();afterDecode()}};
 }
 /* AI 只在单人或房主的设备上运行 */
@@ -998,6 +1031,7 @@ function setSize(size){
   for(const h of hs){const T=['R','B'].find(T=>seats[T].some(s=>s.ai));if(!T)return toast('人比座位多，先请多出来的人离座');seats[T][seats[T].findIndex(s=>s.ai)]=h}
   S.seats=seats;S.opts.size=size;save();render();
 }
+const swapSeat=(a,b)=>{const x=S.seats[a.T][a.i];S.seats[a.T][a.i]=S.seats[b.T][b.i];S.seats[b.T][b.i]=x};
 function toLobby(){const x=fresh(S.seats,S.opts);x.stage='lobby';x.first=S.stage==='over'?OPP[S.first||'R']:S.first||'R';x.mp=S.mp;x.seen=S.seen;x.rev=S.rev;S=x;save();render()}
 
 
@@ -1013,15 +1047,17 @@ function setOpt(k,v){
   if(k!=='ai'&&S.stage==='play')return;
   if(k==='size')return S.mp?S.stage==='lobby'&&setSize(v):resize(v);
   S.opts[k]=v;save();render()}
-function resize(k){S.opts.size=k;S.seats=mkSeats(k,{R:S.seats.R.slice(0,k/2),B:S.seats.B.slice(0,k/2)});save();render()}
+function resize(k){const M=solo1();if(M&&M.i>=k/2)swapSeat(M,{T:M.T,i:0});S.opts.size=k;S.seats=mkSeats(k,{R:S.seats.R.slice(0,k/2),B:S.seats.B.slice(0,k/2)});save();render()}
 const allow=uid=>!S.mp||S.mp.host===uid;
 function command(a,d,uid){
   d=d||{};const mp=!!S.mp,seat=S.seats[d.T]&&S.seats[d.T][d.i];
   if(!allow(uid)&&a!=='sit')return;
   switch(a){
-    case'start':if(mp||S.stage!=='setup')return;if(S.seats.R[0].ai||d.n)S.seats.R[0]={n:String(d.n||'').trim().slice(0,8)||soloName(),ai:false};S.err=null;S.stage='pick';save();return render();
-    case'watch':if(mp)return;if(!S.seats.R[0].ai){S.seats.R[0]={ai:true};fillAI(S.seats)}return startGame();
+    case'start':if(mp||S.stage!=='setup')return;{const M=solo1();if(!M||d.n)S.seats[M?M.T:'R'][M?M.i:0]={n:String(d.n||'').trim().slice(0,8)||soloName(),ai:false}}S.err=null;S.stage='pick';save();return render();
+    case'watch':if(mp)return;{const M=solo1();if(M){S.seats[M.T][M.i]={ai:true};fillAI(S.seats)}}return startGame();
     case'go':if(mp||S.stage!=='pick')return;return startGame();
+    case'myseat':{if(mp||S.stage!=='pick'||!seat||!seat.ai)return;const M=solo1();if(!M)return;swapSeat(M,{T:d.T,i:+d.i});save();return render()}
+    case'first':if(mp||S.stage!=='pick'||(d.T!=='R'&&d.T!=='B'))return;S.first=d.T;save();return render();
     case'psize':if(mp||S.stage!=='pick'||!OPTV.size.includes(+d.n))return;return resize(+d.n);
     case'cast':{if(S.stage!=='pick'||!seat||!seat.ai)return;const c=CASTBY[d.id],old=castOf(seat);if(!c)return;
       for(const T of ['R','B'])S.seats[T].forEach((x,i)=>{if(castOf(x)?.id===c.id)S.seats[T][i]=old?{n:old.n,ai:true,ch:old.id,m:x.m}:{ai:true,m:x.m}});
@@ -1270,7 +1306,7 @@ function typed(a,b){
 const ICONS={
   play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   book:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
-  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.9M12 17h.01"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',full:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.9M12 17h.01"/>',
   send:'<path d="M4 12l16-8-6 16-3-7z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   chat:'<path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/>',redo:'<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4.5 4v5h5"/>',copy:'<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
   next:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
@@ -1474,13 +1510,15 @@ function modelBtn(){if(!REMOTE||!INFO)return'';const a=[...new Set(S.seats.R.con
   return `<button type="button" class="btn sm mdl" data-sheet="models">${ic('chip')}AI 模型：${a.length>1?'混搭':esc(mdName(a[0]))}${ic('chev')}</button>`}
 const mdSel=(at,cur,lab)=>`<select data-model="${at}" aria-label="${esc(lab)}">${INFO.models.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''} ${m.ok?'':'disabled'}>${esc(m.n)}${m.ok?'':'（没配密钥）'}</option>`).join('')}</select>`;
 function pickView(){
-  const n=S.seats.R.length;
+  const n=S.seats.R.length,M=me()||{T:'R',i:0};
+  const sw=(lab,act,cur)=>`<div class="sw"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${['R','B'].map(T=>`<button type="button" class="${cur===T?'on '+T:''}" data-act="${act}" data-t="${T}" aria-pressed="${cur===T}">${TN[T]}</button>`).join('')}</div></div>`;
   const seat=(T,i)=>{const s=S.seats[T][i],c=castOf(s);
     return s.ai?`<button type="button" class="seat pk ${T}" data-act="cast" data-t="${T}" data-i="${i}" aria-label="${esc(s.n)}，${c?c.tag:'AI'}，点击换人">${avatar(T,i)}<span><b>${esc(s.n)}</b><small>${c?esc(c.tag):'AI'} · 换人</small>${c?`<em>${esc(c.d)}</em>`:''}</span></button>`
       :`<div class="seat me ${T}">${avatar(T,i)}<span><b>${esc(s.n)}</b><small>你</small></span></div>`};
-  const col=T=>`<div class="tcol ${T}"><h3>${TN[T]}<i>${T==='R'?'你的队伍':'对手'}</i></h3>${S.seats[T].map((_,i)=>seat(T,i)).join('')}</div>`;
-  return{team:'N',av:['R',0],title:'挑选阵容',sub:'点一位特工可以换人',
+  const col=T=>`<div class="tcol ${T}"><h3>${TN[T]}<i>${T===M.T?'你的队伍':'对手'}</i></h3>${S.seats[T].map((_,i)=>seat(T,i)).join('')}</div>`;
+  return{team:'N',av:[M.T,M.i],title:'挑选阵容',sub:'点一位特工可以换人',
     pane:`<div class="seg" role="group" aria-label="人数">${[4,6,8].map(k=>`<button type="button" class="${n*2===k?'on':''}" data-act="psize" data-n="${k}" aria-pressed="${n*2===k}">${k} 人场</button>`).join('')}</div>
+      <div class="sws">${sw('我在','side',M.T)}${sw('先手','first',S.first)}</div>
       <div class="tables vs n${n}">${col('R')}${col('B')}<span class="vsb" aria-hidden="true">VS</span></div>
       ${modelBtn()}${errBox()}`,
     bar:`<button type="button" class="btn nar" data-act="setup" aria-label="回主页">${ic('home')}</button><button type="button" class="btn nar" data-sheet="settings" aria-label="对局设置">${ic('gear')}</button><button type="button" class="btn pri" data-act="go">${ic('play')}发密词</button>`};
@@ -1515,7 +1553,7 @@ function view(){
       return{you:1,team:T,av:[T,ei],title:'轮到你加密',sub:'给三个密词各写一条线索',
         pane:`${histGrid(T,true,c.code)}
           <div class="coderow"><span>本次密码</span>${dials(c.code)}</div>
-          ${c.code.map((k,i)=>`<label class="clu"><i class="abc">${ABC[i]}</i><span class="ctag ${T}">${esc(S.words[T][k-1])}</span><input id="clue-${i}" data-clue="${i}" value="${esc(d[i])}" maxlength="20" autocomplete="off" placeholder="线索 ${ABC[i]}"></label>`).join('')}${sysNote()}`,
+          <div class="tele">${c.code.map((k,i)=>`<label class="clu"><i class="abc">${ABC[i]}</i><span class="ctag ${T}">${esc(S.words[T][k-1])}</span><input id="clue-${i}" data-clue="${i}" value="${esc(d[i])}" maxlength="20" autocomplete="off" placeholder="线索 ${ABC[i]}"></label>`).join('')}</div>${sysNote()}`,
         bar:`${S.log.some(x=>x.talk.length)?`<button type="button" class="btn nar" data-sheet="board-${T}">${ic('chat')}${TN[O]}讨论</button>`:''}<button type="button" class="btn pri" data-act="encrypt" ${wait?'disabled':''}>${ic('send')}${wait?'已发出，等同步…':'发给队友'}</button>`}}
     const mine=!!M&&M.T===T;
     return{team:T,av:[T,ei],title:`${esc(e.n)} 正在写线索`,sub:e.ai?S.err?esc(st):'':TN[T],
@@ -1553,8 +1591,8 @@ let lastKey='',lastHTML='',lastHud='';
 function render(){
   const app=$('#app'),st=$('#stage');let html;
   if(S.stage==='setup'){app.className='home';html=homeHTML()}
-  else{const v=view(),h=hudHTML();app.className='play';if(h!==lastHud){$('#hud').innerHTML=h;lastHud=h}
-    html=`<div class="band ${v.team}${v.you?' you':''}">${avatar(v.av[0],v.av[1])}<div class="bt" aria-live="polite"><h2>${v.title}</h2>${v.sub?`<p>${v.sub}</p>`:''}</div>${S.stage==='play'?'':`<button type="button" class="ib" data-sheet="tutorial" aria-label="游戏教程">${ic('help')}</button>`}<button type="button" class="ib" data-sheet="menu" aria-label="菜单">${ic('menu')}</button></div><div class="pane">${v.pane}</div>${v.bar?`<div class="bar">${v.bar}</div>`:''}`}
+  else{const v=view(),h=hudHTML();app.className='play'+(app.style.height?' kb':'');if(h!==lastHud){$('#hud').innerHTML=h;lastHud=h}
+    html=`<div class="band ${v.team}${v.you?' you':''}">${avatar(v.av[0],v.av[1])}<div class="bt" aria-live="polite"><h2>${v.title}</h2>${v.sub?`<p>${v.sub}</p>`:''}</div>${S.stage==='play'?'':`<button type="button" class="ib" data-sheet="tutorial" aria-label="游戏教程">${ic('help')}</button>`}${fsBtn()}<button type="button" class="ib" data-sheet="menu" aria-label="菜单">${ic('menu')}</button></div><div class="pane">${v.pane}</div>${v.bar?`<div class="bar">${v.bar}</div>`:''}`}
   const key=[S.gid,S.stage,S.step,S.turn,S.round,S.stage==='play'&&!!aiTask()].join(),ae=document.activeElement;
   /* 正在输入框里打字、画面又没换步骤时，先不重画，免得打断输入法 */
   const typing=key===lastKey&&ae&&ae.tagName==='INPUT'&&st.contains(ae);
@@ -1614,14 +1652,14 @@ function sheetContent(){
   const row=(attr,cls,icon,t,d)=>`<button type="button" class="mrow" ${attr}><span class="${cls}">${ic(icon)}</span><span>${t}${d?`<small>${d}</small>`:''}</span></button>`;
   const mp=!!S.mp;
   if(sheet==='menu')return['菜单',row('data-sheet="tutorial"','G','book','游戏教程')
-    +row('data-sheet="settings"','','gear','对局设置')+row('data-act="copy"','','copy','复制对局记录')
+    +row('data-sheet="settings"','','gear','对局设置')+fsRow(row)+row('data-act="copy"','','copy','复制对局记录')
     +`<claude-share hidden>${row('','','share','分享这个游戏')}</claude-share>`
     +row('data-act="reset"','R','home',armReset?`再点一次确认：${mp?(isBoss()?'解散房间':'离开房间'):'放弃这局'}`:mp?(isBoss()?'解散房间':'离开房间'):'回到主页',armReset?'':mp?(isBoss()?'所有人都会回到主页':'座位交给 AI'):'放弃当前对局')];
   if(sheet==='tutorial')return['游戏教程',`<div class="tut" id="tut">${TUT.map(p=>`<article aria-label="${p.t}"><h3>${p.t}</h3><div class="pic">${p.pic}</div></article>`).join('')}</div>
     <div class="tnav"><button type="button" class="btn sm" data-tut="-1">上一页</button><span class="pips" id="pips">${TUT.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><button type="button" class="btn sm pri" data-tut="1" id="tnext">下一页</button></div>`];
   if(sheet==='cast'&&castAt&&S.stage==='pick'){const cur=castOf(S.seats[castAt.T][castAt.i]);
     const at=id=>{for(const T of ['R','B'])if(S.seats[T].some(x=>castOf(x)?.id===id))return T;return''};
-    return['换一位特工',`${REMOTE&&INFO?`<label class="fld">AI 模型${mdSel(castAt.T+'-'+castAt.i,seatM(S.seats[castAt.T][castAt.i]),'AI 模型')}</label>`:''}<div class="castl">${CAST.map(c=>{const t=at(c.id),on=cur&&cur.id===c.id;return `<button type="button" class="ccard${on?' on':''}" data-act="cast-pick" data-id="${c.id}" aria-pressed="${!!on}">${face(castAt.T,CLOOK[c.id])}<span><b>${c.n}<i>${c.tag}</i></b><small>${c.d}</small>${t&&!on?`<em class="${t}">已在${TN[t]}，点了就对调</em>`:''}</span></button>`}).join('')}</div>`]}
+    return['换一位特工',`<button type="button" class="btn" data-act="myseat">${ic('group')}我坐这个位置</button>${REMOTE&&INFO?`<label class="fld">AI 模型${mdSel(castAt.T+'-'+castAt.i,seatM(S.seats[castAt.T][castAt.i]),'AI 模型')}</label>`:''}<div class="castl">${CAST.map(c=>{const t=at(c.id),on=cur&&cur.id===c.id;return `<button type="button" class="ccard${on?' on':''}" data-act="cast-pick" data-id="${c.id}" aria-pressed="${!!on}">${face(castAt.T,CLOOK[c.id])}<span><b>${c.n}<i>${c.tag}</i></b><small>${c.d}</small>${t&&!on?`<em class="${t}">已在${TN[t]}，点了就对调</em>`:''}</span></button>`}).join('')}</div>`]}
   if(sheet==='models'&&REMOTE&&INFO)return['AI 模型',`<label class="fld">全部一起换${mdSel('all',S.opts.model||INFO.def,'全部 AI 的模型')}</label><p class="sec">单独指定</p><div class="mdls">${['R','B'].map(T=>S.seats[T].map((s,i)=>s.ai?`<label>${avatar(T,i)}<b>${esc(s.n)}</b>${mdSel(T+'-'+i,seatM(s),s.n+'的模型')}</label>`:'').join('')).join('')}</div>`];
   if(sheet==='code')return['需要访问码',`<div class="chatin"><input id="ac-code" autocomplete="off" maxlength="40" placeholder="访问码" aria-label="访问码"><button type="button" class="btn pri" data-act="access">进入</button></div>`];
   if(sheet==='settings')return['对局设置',settingsBody()];
@@ -1668,6 +1706,9 @@ document.addEventListener('click',async ev=>{
   if(['start','watch','go','reroll','dealt','ff','hold-go','hold-wait','retry','guess','again','mp-start'].includes(a))return cmd(a);
   if(a==='psize'||a==='size')return a==='size'?cmd('opt',{k:'size',v:+b.dataset.n}):cmd(a,{n:+b.dataset.n});
   if(a==='cast'){if(S.stage!=='pick')return;castAt={T:b.dataset.t,i:+b.dataset.i};return openSheet('cast')}
+  if(a==='first')return cmd('first',{T:b.dataset.t});
+  if(a==='side'){const M=me(),T=b.dataset.t;return M&&M.T!==T?cmd('myseat',{T,i:M.i}):undefined}
+  if(a==='myseat'){if(!castAt)return;cmd('myseat',{...castAt});sheet=null;return renderSheet()}
   if(a==='cast-pick'){if(!castAt)return;cmd('cast',{...castAt,id:b.dataset.id});sheet=null;return renderSheet()}
   if(a==='access'){lsSet(CODE,($('#ac-code')?.value||'').trim());sheet=null;renderSheet();net='wait';wsTry=0;return wsOpen()}
   if(a==='encrypt'){const cl=checkClues(loc().draft,S.turn);if(!Array.isArray(cl)){$('#clue-'+cl.i)?.focus();return toast(cl.m)}return act({t:'encrypt',clues:cl})}
@@ -1718,11 +1759,43 @@ document.addEventListener('keydown',ev=>{
     if(i<2)$('#clue-'+(i+1)).focus();else $('[data-act=encrypt]').click()}
 });
 
+/* ---------- 全屏 ----------
+   参考 notes 里的微信全屏经验：安卓微信、安卓浏览器可以盖住标题栏；必须在点击里申请；先全屏再锁竖屏，锁不了就算了。
+   iPhone 不支持网页全屏，按钮不出现；在别的网页里嵌着、不让全屏时也不出现。 */
+const FSKEY='jiema4-full',fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+const fsReq=()=>{const d=document.documentElement;return d.requestFullscreen||d.webkitRequestFullscreen};
+const fsCan=()=>!!(fsReq()&&(document.fullscreenEnabled||document.webkitFullscreenEnabled));
+const fsTouch=()=>matchMedia('(pointer:coarse)').matches;
+async function fsOn(){if(!fsCan()||fsEl())return;
+  try{await fsReq().call(document.documentElement,{navigationUI:'hide'})}catch(e){return}
+  try{await screen.orientation.lock('portrait')}catch(e){}}
+async function fsOff(){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+/* 手机上开局、进房间时顺手进全屏；在菜单里关过就不再自动进 */
+const fsAuto=()=>fsTouch()&&lsGet(FSKEY,1)&&fsOn();
+/* 被返回手势退出来以后，横幅上出现一个恢复按钮 */
+const fsBtn=()=>fsTouch()&&fsCan()&&!fsEl()&&lsGet(FSKEY,1)?`<button type="button" class="ib" data-act="full" aria-label="全屏">${ic('full')}</button>`:'';
+const fsRow=row=>fsCan()?row('data-act="full"','','full',fsEl()?'退出全屏':'全屏'):'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+  if(a==='full'){const on=!fsEl();lsSet(FSKEY,on?1:0);on?fsOn():fsOff();if(sheet==='menu'){sheet=null;renderSheet()}return}
+  if(['start','watch','go','mk-room','join-room','sit','mp-start'].includes(a))fsAuto()},true);
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{kbFit();if(S)render();if(sheet==='menu')renderSheet()}));
+/* 全屏时有些手机的键盘会直接盖在页面上，不会把页面顶上去：自己把页面收到键盘上方 */
+let kbH=0,kbSeen=false;
+const isText=e=>!!e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(checkbox|radio|range|button)$/.test(e.type)));
+function kbFit(guess){const app=$('#app'),e=document.activeElement,vv=window.visualViewport;if(!app)return;
+  if(!fsEl()||!fsTouch()||!isText(e)||!vv){app.style.height='';app.classList.remove('kb');return}
+  if(vv.height<kbH-100)kbSeen=true;
+  const h=vv.height<innerHeight-100?vv.height:guess&&!kbSeen?innerHeight*.56:0;
+  app.style.height=h?Math.round(h)+'px':'';app.classList.toggle('kb',!!h);if(h)e.scrollIntoView({block:'nearest'})}
+document.addEventListener('focusin',e=>{if(!isText(e.target))return;if(!kbH||!kbSeen)kbH=Math.max(kbH,innerHeight);setTimeout(()=>kbFit(true),600)});
+document.addEventListener('focusout',()=>setTimeout(kbFit,120));
+window.visualViewport?.addEventListener('resize',()=>kbFit(!kbSeen));
+
 /* ---------- 启动 ---------- */
 /* 旧存档整理：早期版本的共用设备流程、旧的默认难度、旧的讨论和草稿字段 */
 function migrate(){
   delete S.cover;delete S.deal;S.study=S.study||{};S.first=S.first||'R';S.st=S.st||'';
-  if(!S.mp){const all=S.seats.R.concat(S.seats.B),watch=all.every(x=>x.ai);all.forEach((x,i)=>x.ai=watch||i>0)}
+  if(!S.mp){const all=S.seats.R.concat(S.seats.B),h=all.find(x=>!x.ai);all.forEach(x=>x.ai=x!==h)}
   S.opts.size=S.seats.R.length*2;
   if(!S.mp){const leg=x=>/^[RB][1-4]$/.test(x.n);if(S.seats.R.concat(S.seats.B).some(leg)){const keep=T=>S.seats[T].map(x=>leg(x)?(x.ai?null:{...x,n:soloName()}):x);S.seats=mkSeats(S.opts.size,{R:keep('R'),B:keep('B')})}}
   if(S.opts.mv!==2){if(S.opts.ai!=='quick')S.opts.ai='high';S.opts.mv=2}

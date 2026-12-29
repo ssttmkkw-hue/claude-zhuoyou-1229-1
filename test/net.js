@@ -51,7 +51,7 @@ class Bot {
   }
 }
 /* 事后再查一遍原文：终局之前，任何一条消息里都不能出现对方的密词 */
-function leaks(bots, words) { let n = 0; for (const b of bots) for (const r of b.raw) { if (r.stage === 'over' || !words[r.gid]) continue; n++; for (const T of ['R', 'B']) if (r.T !== T) for (const w of words[r.gid][T]) assert(!r.raw.includes(w), `${b.n} 收到了 ${T} 的密词 ${w}`); } return n; }
+function leaks(bots, words) { let n = 0; for (const b of bots) for (const r of b.raw) { if (r.stage === 'over' || !words[r.gid]) continue; n++; assert(!r.raw.includes('"ix"'), '讨论结论提前发给了玩家'); for (const T of ['R', 'B']) if (r.T !== T) for (const w of words[r.gid][T]) assert(!r.raw.includes(w), `${b.n} 收到了 ${T} 的密词 ${w}`); } return n; }
 const pass = t => console.log('  通过 ' + t);
 
 (async () => {

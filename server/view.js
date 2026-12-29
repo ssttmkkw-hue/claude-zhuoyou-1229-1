@@ -3,7 +3,7 @@
 function viewFor(S, uid) {
   const solo = !S.mp, all = S.seats.R.concat(S.seats.B), over = S.stage === 'over', watch = solo && all.every(s => s.ai);
   let T = null, i = -1;
-  if (solo) { if (!S.seats.R[0].ai) { T = 'R'; i = 0; } }
+  if (solo) for (const t of ['R', 'B']) { const k = S.seats[t].findIndex(s => !s.ai); if (k >= 0) { T = t; i = k; } }
   else for (const t of ['R', 'B']) { const k = S.seats[t].findIndex(s => s.uid === uid); if (k >= 0) { T = t; i = k; } }
   const see = t => over || watch || T === t;
   const v = { ...S, st: '' };
@@ -14,6 +14,7 @@ function viewFor(S, uid) {
   if (c) {
     const open = over || watch || S.step === 'reveal', enc = T === S.turn && i === (S.round - 1) % S.seats[S.turn].length;
     v.cur = { ...c, code: open || enc ? c.code : null, dec: open ? c.dec : null, int: open ? c.int : null, note: open && see(S.turn) ? c.note : '' };
+    delete v.cur.ix;
   }
   return v;
 }

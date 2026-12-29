@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const stub = read('server/room.js').match(/const STUB = `([\s\S]*?)`;/)[1];
-const g = vm.runInNewContext(stub + read('src/game.js') + '\n' + read('src/room.js') + '\n({get S(){return S},set S(v){S=v},fresh,settled,isOver,finish,laneOf,planClues,planSeries,setTeam,parseCode,abcText,command,SETS})',
+const g = vm.runInNewContext(stub + read('src/game.js') + '\n' + read('src/room.js') + '\n({get S(){return S},set S(v){S=v},fresh,settled,isOver,finish,laneOf,planClues,planSeries,setTeam,deal,parseCode,abcText,command,SETS})',
   { console, setTimeout, window: { JM_PACE: 0 }, SRV: { push() {}, toast() {}, online: () => true, models: () => [] }, localStorage: { getItem: () => null, setItem() {} } });
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -50,4 +50,15 @@ g.SETS.forEach((set, n) => {
 
 for (const t of ['提议 231', '先看看\n\n提议：231', '提议：A2 B3 C1', '提议：B3 C1 A2', '提议 124\n改主意了，提议 2-3-1']) assert.deepEqual(plain(g.parseCode(t, null)), [2, 3, 1], t);
 assert.equal(g.abcText('酒桌归二\n\n提议：A2 B3 C1'), '酒桌归二　提议 231');
+/* 两队的词组不能互相撞：一队的线索里不出现另一队的密词；换一组最多一次 */
+for (let n = 0; n < 400; n++) {
+  const S = g.S = g.fresh(); g.deal();
+  const chk = () => ['R', 'B'].forEach(T => { const set = g.SETS.find(x => x.w.includes(S.words[T][0])), o = S.words[T === 'R' ? 'B' : 'R']; assert(set, '没用精选词组'); const t = JSON.stringify([set.p, set.l, set.e, set.m]); o.forEach(w => assert(!t.includes(w), `${set.w} 的线索里有对方的密词 ${w}`)); });
+  chk(); S.stage = 'deal'; const a = S.words.R.join(); g.command('reroll'); const b = S.words.R.join(); assert.notEqual(a, b, '换一组没换'); chk(); g.command('reroll'); assert.equal(S.words.R.join(), b, '换一组用了两次');
+}
+/* 单人局：自己可以坐任何位置，缩人数时不会丢；先手可选 */
+{ const S = g.S = g.fresh(); g.command('start', { n: '甲' }); g.command('psize', { n: 8 }); g.command('myseat', { T: 'B', i: 3 }); g.command('first', { T: 'B' });
+  const at = () => ['R', 'B'].flatMap(T => g.S.seats[T].map((s, i) => (s.ai ? '' : T + i))).filter(Boolean).join();
+  assert.equal(at(), 'B3'); assert.equal(g.S.first, 'B'); g.command('psize', { n: 4 }); assert.equal(at(), 'B0');
+  g.deal(); g.S.stage = 'deal'; const r = g.S.words.R.join(), b = g.S.words.B.join(); g.command('reroll'); assert.equal(g.S.words.R.join(), r, '换了对手的词'); assert.notEqual(g.S.words.B.join(), b); }
 console.log('规则测试通过');

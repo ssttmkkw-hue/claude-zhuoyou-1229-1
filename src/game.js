@@ -64,7 +64,9 @@ const isHost=()=>SERVER?true:REMOTE?false:!S.mp||!!(R&&R.host);
 const isBoss=()=>!S.mp||(REMOTE?S.mp.host===myUid:!!(R&&R.host));
 const seatOf=uid=>{for(const T of['R','B']){const i=S.seats[T].findIndex(s=>s.uid===uid);if(i>=0)return{T,i}}return null};
 /* 我坐在哪：单人时是红队第一个座位，房间里按账号找 */
-const me=()=>S.mp?(myUid?seatOf(myUid):null):(S.seats.R[0].ai?null:{T:'R',i:0});
+/* 单人局里真人只有一位，坐哪队哪个位置都行 */
+const solo1=()=>{for(const T of ['R','B']){const i=S.seats[T].findIndex(s=>!s.ai);if(i>=0)return{T,i}}return null};
+const me=()=>S.mp?(myUid?seatOf(myUid):null):solo1();
 const isMe=s=>S.mp?!!s.uid&&s.uid===myUid:!s.ai;
 const canSee=T=>S.stage==='over'||watching()||(me()||{}).T===T;
 const names=T=>S.seats[T].map(s=>s.n).join('、');
@@ -105,8 +107,10 @@ function planClues(T,c,rd){const st=(S.study||{})[T];if(!st||!st.set)return null
 /* 预演过的成串线索：四个词各一条，同一串一局只用一次，否则对手能从旧位置推出新位置 */
 function planSeries(T,c,n=3){const old=S.hist[T].flat().map(h=>h.t);
   return((S.study||{})[T]?.ser||[]).filter(m=>!m.some(t=>old.includes(t))).map(m=>validSet(c.map(k=>m[k-1]),T,c)).filter(Boolean).slice(0,n)}
+/* 一组的线索里正好有另一组的密词时，这两组不同场，免得看着像泄密 */
+const SETTXT=SETS.map(s=>JSON.stringify([s.p,s.l,s.q,s.e,s.m])),clash=(i,ex)=>ex.some(w=>SETTXT[i].includes(w))||SETS.some((s,j)=>s.w.some(w=>ex.includes(w))&&SETS[i].w.some(w=>SETTXT[j].includes(w)));
 function pickSet(len,ex){
-  let used=lsGet('jiema4-sets',[]);const pool=SETS.map((_,i)=>i).filter(i=>SETS[i].w[0].length===len&&!ex.some(w=>SETS[i].w.includes(w)));
+  let used=lsGet('jiema4-sets',[]);const pool=SETS.map((_,i)=>i).filter(i=>SETS[i].w[0].length===len&&!ex.some(w=>SETS[i].w.includes(w))&&!clash(i,ex));
   let fr=pool.filter(i=>!used.includes(i));if(!fr.length){used=used.filter(i=>!pool.includes(i));fr=pool}
   const i=shuffle(fr)[0];if(i==null)return null;lsSet('jiema4-sets',used.concat(i).slice(-SETS.length+2));return i}
 function deal(){
@@ -115,9 +119,9 @@ function deal(){
   const a=pickSet(len,[]),b=a==null?null:pickSet(len,SETS[a].w);if(b!=null){setTeam('R',a);setTeam('B',b);return}
   S.study={};S.words.R=pick4([],len);S.words.B=pick4(S.words.R,len)}
 function reroll(){
-  const len=S.words.B[0].length,ex=S.words.B.concat(S.words.R);delete S.study.R;
-  const i=S.study.B&&S.study.B.set?pickSet(len,ex):null;
-  if(i!=null)setTeam('R',i);else S.words.R=pick4(ex,len)}
+  const T=(me()||{T:'R'}).T,O=OPP[T],len=S.words[O][0].length,ex=S.words[O].concat(S.words[T]);delete S.study[T];
+  const i=S.study[O]&&S.study[O].set?pickSet(len,ex):null;
+  if(i!=null)setTeam(T,i);else S.words[T]=pick4(ex,len)}
 function startGame(){
   ['R','B'].forEach(T=>S.seats[T].forEach((s,i)=>s.n=String(s.n||'').trim()||T+(i+1)));
   if(sampleState!=='ok'){S.err='还没连上 AI，暂时不能开局。';return render()}
@@ -145,15 +149,18 @@ function ahead(){
   if(!isHost()||sampleState!=='ok'||!sample||!S.cur||!S.cur.clues)return;
   const c=S.cur,T=S.turn;if(!AH||AH.c!==c)AH={c,dec:null,int:null};
   if(!AH.dec&&!group('decode').human)AH.dec=(AH.pre||Promise.resolve(null)).then(r=>r||aiGuess(T,true,c.clues,deep()?'complex':'default',false,group('decode').seat.m)).catch(e=>({err:e}));
+  if(!AH.int&&c.ix)AH.int={msgs:c.ix.m.map(m=>({...m,end:true})),code:c.ix.k,err:null,done:true};
   if(!AH.int&&canIntercept()&&!group('intercept').human){const x={msgs:[],code:null,err:null,done:false};AH.int=x;
-    aiDebate(T,c,x).then(k=>{x.code=k},e=>{x.err=e}).finally(()=>{x.done=true})}
+    aiDebate(T,c,x).then(k=>{x.code=k;c.ix={k,m:x.msgs.map(({who,team,i,alt,st,text})=>({who,team,i,alt,st,text}))};if(S.cur===c)save()},e=>{x.err=e}).finally(()=>{x.done=true})}
 }
 const pace=()=>window.JM_PACE==null?1:+window.JM_PACE,nap=ms=>new Promise(r=>setTimeout(r,ms*pace()));
 let FF=false,HOLD=null;
 /* 把后台攒好的讨论逐字演出来；后台还没说到的地方就跟着等 */
 async function playTalk(x,c){
-  c.talk=[];delete c.hold;FF=false;
-  for(let i=0;;i++){
+  /* 页面更新或刷新过：说完的几句留着，从断的地方接着放 */
+  let k=0;if(x.done&&!x.err)while(c.talk&&c.talk[k]&&x.msgs[k]&&c.talk[k].text===x.msgs[k].text)k++;
+  c.talk=(c.talk||[]).slice(0,k);FF=false;
+  for(let i=k;;i++){
     while(!x.msgs[i]&&!x.done)await nap(60);
     if(S.cur!==c)throw new Error('stale');
     const m=x.msgs[i];if(!m)break;
@@ -174,7 +181,7 @@ async function playTalk(x,c){
 /* 讨论播完先别揭晓，留够时间看完；可以直接揭晓，也可以按住慢慢看 */
 async function holdReveal(c){
   if(!pace())return;const last=(c.talk[c.talk.length-1]||{}).text||'';
-  c.hold={left:Math.max(6,Math.min(12,Math.round(5+last.length/16))),pause:false};HOLD={go:false};S.st='';if(S.mp||SERVER)pushState();render();
+  c.hold={left:c.hold&&c.hold.left||Math.max(6,Math.min(12,Math.round(5+last.length/16))),pause:!!(c.hold&&c.hold.pause)};HOLD={go:false};S.st='';if(S.mp||SERVER)pushState();render();
   while(!HOLD.go&&c.hold.left>0){for(let k=0;k<10&&!HOLD.go;k++)await nap(100);if(S.cur!==c)throw new Error('stale');
     if(!c.hold.pause){c.hold.left--;const n=$('#hold-n');if(n)n.textContent=c.hold.left>0?`（${c.hold.left}）`:'';if(S.mp||SERVER)pushState()}}
   HOLD=null;delete c.hold;
@@ -192,7 +199,7 @@ function closeStale(){if(['chat','talk','note'].includes(sheet)||(/^board/.test(
 function go(step){
   S.step=step;S.err=null;S.st='';$('#toast').textContent='';closeStale();
   if(step==='encrypt'){AH=null;const x=preOf(S.turn);S.cur={code:x?x.code.slice():randCode(),clues:null,dec:null,int:null}}
-  if(step==='reveal')settle();
+  if(step==='reveal'){delete S.cur.hold;settle()}
   boardTab=null;save();render();toStage();if(step==='decode')ahead();runAI();
   if(step==='reveal'){aiBanter();if(!isOver()&&!ended()&&S.round<S.opts.max)prewarm(S.turn,S.round+1)}
 }
@@ -504,7 +511,7 @@ function aiTask(){
   if(S.step==='encrypt'&&encOf(T).ai)return{who:`${encOf(T).n} 正在写线索`,run:async()=>{const x=preOf(T);let r=null;if(x&&x.code.join()===S.cur.code.join()){if(x.st)setStatus(x.st);r=await x.p}delete PRE[T];const t0=Date.now();if(!r)r=await aiEncrypt(T);if(Date.now()-t0<1500)await act2(3400);const c=S.cur;return()=>{c.clues=r.clues;c.note=r.note;AH={c,dec:null,int:null,pre:x&&x.dec||null};afterEncrypt()}}};
   if(S.step!=='intercept'&&S.step!=='decode')return null;
   const g=group(S.step);if(g.human)return null;
-  if(S.step==='intercept')return{who:`${TN[O]}正在商量截获`,run:async()=>{const c=S.cur;ahead();const x=AH&&AH.c===c&&AH.int;if(!x)throw new Error('还没连上');try{await playTalk(x,c)}catch(e){if(AH&&AH.int===x)AH.int=null;throw e}await holdReveal(c);return()=>{c.int=x.code||randCode();go('reveal')}},guess:()=>{S.cur.int=randCode();go('reveal')}};
+  if(S.step==='intercept')return{who:`${TN[O]}正在商量截获`,run:async()=>{const c=S.cur;ahead();const x=AH&&AH.c===c&&AH.int;if(!x)throw new Error('还没连上');try{await playTalk(x,c)}catch(e){if(AH&&AH.int===x)AH.int=null;throw e}await holdReveal(c);return()=>{c.int=x.code||randCode();delete c.ix;go('reveal')}},guess:()=>{S.cur.int=randCode();go('reveal')}};
   return{who:`${g.seat.n} 正在解读线索`,run:async()=>{const c=S.cur;ahead();const p=AH&&AH.c===c&&AH.dec;if(!p)throw new Error('还没连上');const[r]=await Promise.all([p,act2(4800)]);if(r.err){if(AH)AH.dec=null;throw r.err}return()=>{c.dec=r.code;afterDecode()}},guess:()=>{S.cur.dec=randCode();afterDecode()}};
 }
 /* AI 只在单人或房主的设备上运行 */
