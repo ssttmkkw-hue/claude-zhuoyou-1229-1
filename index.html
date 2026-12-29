@@ -467,7 +467,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}
 function setTeam(T,i){const g=SETS[i],ord=shuffle([0,1,2,3]);S.words[T]=ord.map(k=>g.w[k]);
   /* l 是排好的整局搭配，随机抽一套；没有搭配的词按好玩分稍微打散 */
   const mix=p=>p.map((t,n)=>[n+Math.random()*4,t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),L=g.l&&g.l[Math.floor(Math.random()*g.l.length)];
-  S.study[T]={danger:[],set:1,words:ord.map(k=>{const p=g.p[k].slice();return{pool:p,line:L?L[k]:mix(p),low:shuffle((g.q||[])[k]||[]),edge:shuffle((g.e||[])[k]||[])}})}}
+  S.study[T]={danger:[],set:1,ser:shuffle(g.m||[]).map(m=>ord.map(k=>m[k])),words:ord.map(k=>{const p=g.p[k].slice();return{pool:p,line:L?L[k]:mix(p),low:shuffle((g.q||[])[k]||[]),edge:shuffle((g.e||[])[k]||[])}})}}
 /* 每个词前后两次的方向要错开：'hot' 是玩梗、抓特征，'low' 是低暴露，只说一句很宽的话。
    两位加密者轮流上场，单数轮走 hot，双数轮走 low；同一个词绝不连着两次 hot。真人写的一律当 hot */
 /* 第三轮起换成 'edge'：词已经被对手猜得差不多，不再描述它，改拿四个词互相比 */
@@ -479,14 +479,17 @@ function laneOf(T,k,rd){if(rd>=LATER)return'edge';let l=null;const n=S.seats[T].
 function planClues(T,c,rd){const st=(S.study||{})[T];if(!st||!st.set)return null;
   const r=c.map(k=>{const x=st.words[k-1]||{},used=S.hist[T][k-1].map(h=>h.t);const l=laneOf(T,k,rd);return(l==='edge'?(x.edge||[]).concat(x.low||[]):l==='low'?x.low||[]:[]).concat(x.line||[]).concat(x.pool||[]).find(t=>!used.includes(t))});
   return r.every(Boolean)?validSet(r,T,c):null}
+/* 预演过的成串线索：四个词各一条，同一串一局只用一次，否则对手能从旧位置推出新位置 */
+function planSeries(T,c,n=3){const old=S.hist[T].flat().map(h=>h.t);
+  return((S.study||{})[T]?.ser||[]).filter(m=>!m.some(t=>old.includes(t))).map(m=>validSet(c.map(k=>m[k-1]),T,c)).filter(Boolean).slice(0,n)}
 function pickSet(len,ex){
   let used=lsGet('jiema4-sets',[]);const pool=SETS.map((_,i)=>i).filter(i=>SETS[i].w[0].length===len&&!ex.some(w=>SETS[i].w.includes(w)));
   let fr=pool.filter(i=>!used.includes(i));if(!fr.length){used=used.filter(i=>!pool.includes(i));fr=pool}
   const i=shuffle(fr)[0];if(i==null)return null;lsSet('jiema4-sets',used.concat(i).slice(-SETS.length+2));return i}
 function deal(){
   const len=Math.random()<.5?2:3;S.study={};
-  if(Math.random()<(lsGet('jiema4-n',0)<2?1:.4)){const a=pickSet(len,[]),b=a==null?null:pickSet(len,SETS[a].w);
-    if(b!=null){setTeam('R',a);setTeam('B',b);return}}
+  /* 两队都从精选题组里抽，抽过的先不重复 */
+  const a=pickSet(len,[]),b=a==null?null:pickSet(len,SETS[a].w);if(b!=null){setTeam('R',a);setTeam('B',b);return}
   S.study={};S.words.R=pick4([],len);S.words.B=pick4(S.words.R,len)}
 function reroll(){
   const len=S.words.B[0].length,ex=S.words.B.concat(S.words.R);delete S.study.R;
@@ -555,7 +558,7 @@ async function holdReveal(c){
 }
 /* 结果早就有了也不秒出：演一小段“想”的过程 */
 const act2=ms=>nap(ms);
-function beginPlay(){lsSet('jiema4-n',lsGet('jiema4-n',0)+1);S.stage='play';S.round=1;S.turn=S.first;go('encrypt');prewarm(OPP[S.first],1)}
+function beginPlay(){S.stage='play';S.round=1;S.turn=S.first;go('encrypt');prewarm(OPP[S.first],1)}
 
 /* 现在是不是该我动手 */
 function myMove(){const M=me();if(!M||S.stage!=='play')return false;
@@ -649,14 +652,16 @@ const STRAT=`出线索的诀窍（好玩和竞技各占一半，两头都要顾�
 
 /* 第三轮起追加给加密者的打法 */
 const LATE=`【第三轮起换极限打法，与上面冲突时以这里为准】
-对手攒了两轮线索，多数词已经猜了七八成。这时再描述词本身，不管是抓特征、玩梗，还是说“好吃”“家里有”，都等于送分。从现在起不描述词，改成拿四个密词互相比。你和队友手里有四个准确的词，比得出来；对手只要有一个词没猜准，比出来就是错的。
-【四种手法】以“风筝、烟花、钥匙、乌龟”为例：
-1. 找共性：先想哪两三个词共有同一个点，再挑目标词占得最紧的那一面。钥匙和乌龟都跟“家”有关，乌龟＝“家最要紧”，对手会以为是钥匙。
-2. 找差异：找一把平时没人拿来量它们的尺子，把四个词排个队，说目标词站在哪一头。风筝和烟花都上天，风筝＝“有去有回”，烟花＝“上天不用牵”。
-3. 互相顶替：甲的线索听着像乙那一列，乙的线索听着像甲那一列，看着准确的词细想才分得开。
-4. 连环扣：单看一条能配两三个词，三条放一起只剩一种排法说得通。
-【往哪儿引】先看哪个编号线索最少、对手心里最没底，那是你最大的牌：给已经暴露的词挑它最不起眼的一面，让对手以为说的是那个没底的编号。对手讨论里认错过的编号，继续顺着他的误会走。
-【尺度】队友可以要想一会儿，但想通以后只有一个答案。三条里留一条稍微好认的当锚，另外两条放开了绕；本队已经有失败标记时，留两条当锚。绕归绕，道理要是普通人的常识，别靠冷知识，别硬拗。`;
+对手攒了两轮线索，多数词已经猜了七八成。这时再描述词本身，不管是抓特征、玩梗，还是说“好吃”“家里有”，都等于送分。从现在起，单看任何一条线索，都跟密词没有直接关系；意思藏在三条线索互相之间的差别里。你和队友手里有四个准确的词，排一排、比一比就能对上；对手没有词，只看到三句差不多的话，无从下手。
+【主打：三条成一串】三条线索必须是同一串东西，队友把三个词按同一个道理排队，一一对号。
+1. 程度串：同一个说法，只差轻重。把四个词都排进四档：一点不、有点、很、离谱，用到哪三个词就说哪三档，空着的那档正好告诉队友哪个词没用到。彩票、钓鱼、保安、医院从低到高排“吓人”，这次传医院、彩票、保安＝“吓人到离谱、一点不吓人、很吓人”。别老用这几个干巴巴的词，换成有画面的说法更好分：健身房、兵马俑、遥控器比“多久见一回”＝“下周一定见、这辈子见一回、天天都得见”。尺子要挑平时没人拿来量这些词的（谁会说彩票吓人），但三个词一比，高低大家都认。
+2. 打比方串：三条取自同一类跟密词毫不相干的东西，三个国家、三种天气、三道菜、三种动物、三个年纪、三个职位、一周里的三天……按气质对号。火锅、雪人、地铁＝“重庆、哈尔滨、上海”太直白；换成“周五晚上、周日下午、周一早上”就得想一想。
+3. 同字串：三条围着同一个字或同一件事转，差别只在态度。钥匙、乌龟、风筝＝“越急越摸不着、谁急它都不急、急着拽反而坏事”。
+4. 人设串：三个人在同一个场合里，按脾气对号。遥控器、健身房、兵马俑＝“说了算的奶奶、爱较劲的表哥、不吭声的太爷爷”。
+【别忘了第四个词】密码只用三个词，队友不知道哪个没用到。排队时要把四个词一起排，没用到的那个要么明显插不进这一串，要么从空着的位置看得出来。
+【次选】互相顶替：甲的线索听着像乙那一列，乙的听着像甲那一列，看着准确的词细想才分得开。
+【尺度】允许队友想一会儿，甚至有点拿不准，但按感觉排下来，最顺的那种只有一个。三个词在这把尺子上要拉得开：一头一尾要明显，中间那个靠排除；两个词差不多高的尺子不要用。本队已经有失败标记时，差距要更明显。道理是普通人的常识和直觉，别靠冷知识。
+同一把尺子、同一类比方，本局只用一次。`;
 
 function riskNote(T,r){const O=OPP[T],a=[];
   if(!canIntercept(r,T))a.push('本次对手不能拦截，但这些线索会进入公开历史，仍然不要太直白。');
@@ -738,18 +743,17 @@ function validSet(cl,T,c=S.cur.code){const w=S.words[T];
   return cl.length===3&&cl.every((x,j)=>x&&!x.includes(w[c[j]-1])&&!w.includes(x))?cl:null}
 
 /* 加密：出几套方案 → 模拟队友猜一次并打好玩分，模拟对手截一次 → 队友能懂是底线，好玩和防截获同权，取总分最高的一套 */
-/* 极限轮只给比较型的现成线索看，描述型的一概不给，免得又写回去 */
-function edgeText(T){const l=((S.study||{})[T]?.words||[]).map((x,i)=>{const e=(x.edge||[]).filter(c=>!S.hist[T][i].some(h=>h.t===c));return e.length?`${i+1}号「${S.words[T][i]}」：${e.join('、')}`:''}).filter(Boolean);
-  return l.length?`现成的比较型线索，可以挑着用，更鼓励照这个路子现编：\n${l.join('\n')}\n`:''}
-const lateSteps=n=>`思考步骤：①站在对手角度看每一列历史线索，写出他们以为每个编号是什么，哪一列最没底。②把四个密词两两放在一起，列出它们共有的点，再列出能给四个词排队的尺子。③用这些点和尺子写线索，不许描述词本身，也不许接着历史线索的意思往下说。④每套方案做两次检验：队友检验（拿着四个准确的密词，三条一起看，是不是只有这一种排法最通）；对手检验（只看历史各列和这三条，最顺的排法是哪一种？如果恰好就是正确答案，这套作废重写）。\n然后给出 ${n} 套不同的完整方案（每套 3 条，按密码顺序），手法要分开：找共性、找差异、互相顶替、连环扣都要有，最后一套最极限。`;
+/* 极限轮给 AI 看预演过的成串线索当样板，描述型的一概不给，免得又写回去 */
+function serText(T){const l=((S.study||{})[T]?.ser||[]);return l.length?`为这四个词预演过、效果好的成串线索（依次对应 1 到 4 号，已经是现成方案，不要照抄；照这个味道另编，尺子不要重复）：\n${l.map(m=>m.join('／')).join('\n')}\n`:''}
+const lateSteps=n=>`思考步骤：①把本次要传的三个密词摆在一起，想出十来把尺子和几类比方，每把都给四个词排个队。②划掉排不开的（有两个词差不多高）、一听就露底的、本局用过的。③剩下的写成三条一串的线索。④每套做两次检验：队友检验（拿着四个准确的密词，不看编号，把三条往上套，最顺的排法是不是唯一、是不是正确答案；没用到的那个词会不会抢位置）；对手检验（只看历史各列和这三条，有没有哪一条单独就能对上某一列，有就换）。\n然后给出 ${n} 套不同的完整方案（每套 3 条，按密码顺序），每套换一把尺子：${n>3?`程度串 ${n-3} 套，打比方串两套，最后一套同字串或互相顶替`:'一套程度串，一套打比方串、同字串或人设串'}。`;
 async function aiEncrypt(T,o={}){
-  const w=S.words[T],c=o.code||S.cur.code,rd=o.round||S.round,mm=S.seats[T][(rd-1)%S.seats[T].length].m,setStatus=o.status||(m=>{S.st=m;if(S.mp||SERVER)pushState(1);render()}),O=OPP[T],hasHist=S.hist[T].some(h=>h.length),oppSim=hasHist||high(),late=rd>=LATER,nSets=(high()?4:3)+(late?2:0);
-  const lanes=c.map(k=>laneOf(T,k,rd)),plan=planClues(T,c,rd);if(plan&&!deep())return{clues:plan,note:'按精选题组的现成搭配出题'};
+  const w=S.words[T],c=o.code||S.cur.code,rd=o.round||S.round,mm=S.seats[T][(rd-1)%S.seats[T].length].m,setStatus=o.status||(m=>{S.st=m;if(S.mp||SERVER)pushState(1);render()}),O=OPP[T],hasHist=S.hist[T].some(h=>h.length),oppSim=hasHist||high(),late=rd>=LATER,pre=late?planSeries(T,c):[],nSets=late&&pre.length?2:(high()?4:3)+(late?2:0);
+  const lanes=c.map(k=>laneOf(T,k,rd)),plan=planClues(T,c,rd);if(!deep()&&(pre[0]||plan&&!late))return{clues:pre[0]||plan,note:'按精选题组的现成搭配出题'};
   let feedback='',oppView='',top=null;
   for(let attempt=0;attempt<2;attempt++){
     if(high()&&!(S.study||{})[T]){setStatus('先给四个密词备一批线索，请局外人盲测…');await aiStudy(T,mm)}
     setStatus(attempt?'上一版太难懂，换个思路重写…':deep()?`构思 ${nSets} 套线索方案…`:'构思线索…');
-    const p=`${RULE}\n\n${STRAT}${late?'\n\n'+LATE:''}\n\n你是${TN[T]}的加密者。\n本队密词：${kwText(T)}\n本次密码：${c.join('-')}，依次为 ${c.map(k=>`${k}号「${w[k-1]}」`).join('、')} 写线索。\n本队历史线索（对手也能看到）：\n${histText(T,true)}\n${late?edgeText(T):S.study?.[T]?'你的线索库（只有你知道；都通过了局外人盲测，越靠前越好玩）：\n'+studyText(T)+'\n可以从线索库里选，也鼓励结合当前局势现编更好玩的，新写的会再做盲测。同一个密词的新旧线索之间不要有语义关联，合起来仍然圈不出密词。\n':''}${persona(S.seats[T][(rd-1)%S.seats[T].length])?'你的出题口味：'+castOf(S.seats[T][(rd-1)%S.seats[T].length]).c+'（在三道关之内体现出来）。\n':''}对手过去截获你们的记录（他们是当着全桌讨论的，你都听到了；话里可能有真有假）：\n${oppRecord(T)}\n当前第${rd}轮；本队 拦截${S.tok[T].w} 失败${S.tok[T].b}；对手 拦截${S.tok[O].w} 失败${S.tok[O].b}。\n${riskNote(T,rd)}\n\n本次每条的方向（必须照做）：\n${c.map((k,i)=>`线索${ABC[i]}，${k}号「${w[k-1]}」：${late?'极限，不描述它，说它和另外三个词比出来的东西':lanes[i]==='low'?'低暴露，一句宽到没信息的大白话，四个词里只有它沾边，不许再补特征':'强特征，往好玩里写'}`).join('\n')}\n${feedback}\n格式：每条线索 2 到 8 个汉字；不得含有对应密词里的字；不得出现数字。\n${late?lateSteps(nSets):`思考步骤：①站在对手角度看每一列历史线索，他们会以为每个编号是什么？哪些列已经暴露，哪些列他们理解错了（参考对手猜错的编号和讨论里的说法）。②给每个目标密词从线索库里挑，或照同样的宽度新写，再看它和本列历史线索合起来会不会圈出密词；已暴露的列尤其要换到毫不相干的角度。③能设陷阱就设：借对手的误解，让线索把他们引到错误的编号，同时确认队友看四个真实密词时只会对到目标。④每条线索做四次检验：好玩检验（只查强特征的那几条：念出来，朋友会不会嘴角一动，平淡的重写）；盲猜检验（单独这一句，局外人猜不猜得到密词）；队友检验（只看四个真实密词，另外三个代入是否都明显不成立）；对手检验（只看历史各列加这条线索，能否对上正确编号、能否猜出密词）。\n然后给出${deep()?` ${nSets} 套不同的完整方案（每套 3 条，按密码顺序）：第 1 套从线索库里挑最合适的三条；第 2 套现编，往好笑里写；第 3 套至少一条带嫁祸陷阱，没有可利用的误会就再换一组笑点${nSets>3?'；第 4 套最大胆，又好笑又让对手摸不着头脑':''}`:' 1 套方案（3 条，按密码顺序）'}。`}同一套里三条线索的路数各不相同。\n只回复 JSON：{"oppView":["1号：对手以为是…","2号：…","3号：…","4号：…"],"sets":[{"clues":["","",""],"idea":"一句话说明每条好玩在哪、为什么只有目标密词对得上","trick":"这套给对手设的陷阱，没有就留空"},{"clues":["","",""],"idea":"","trick":""},{"clues":["","",""],"idea":"","trick":""}]}`;
+    const p=`${RULE}\n\n${STRAT}${late?'\n\n'+LATE:''}\n\n你是${TN[T]}的加密者。\n本队密词：${kwText(T)}\n本次密码：${c.join('-')}，依次为 ${c.map(k=>`${k}号「${w[k-1]}」`).join('、')} 写线索。\n本队历史线索（对手也能看到）：\n${histText(T,true)}\n${late?serText(T):S.study?.[T]?'你的线索库（只有你知道；都通过了局外人盲测，越靠前越好玩）：\n'+studyText(T)+'\n可以从线索库里选，也鼓励结合当前局势现编更好玩的，新写的会再做盲测。同一个密词的新旧线索之间不要有语义关联，合起来仍然圈不出密词。\n':''}${persona(S.seats[T][(rd-1)%S.seats[T].length])?'你的出题口味：'+castOf(S.seats[T][(rd-1)%S.seats[T].length]).c+'（在三道关之内体现出来）。\n':''}对手过去截获你们的记录（他们是当着全桌讨论的，你都听到了；话里可能有真有假）：\n${oppRecord(T)}\n当前第${rd}轮；本队 拦截${S.tok[T].w} 失败${S.tok[T].b}；对手 拦截${S.tok[O].w} 失败${S.tok[O].b}。\n${riskNote(T,rd)}\n\n本次每条的方向（必须照做）：\n${c.map((k,i)=>`线索${ABC[i]}，${k}号「${w[k-1]}」：${late?'跟另外两条成一串，单看跟它没有直接关系':lanes[i]==='low'?'低暴露，一句宽到没信息的大白话，四个词里只有它沾边，不许再补特征':'强特征，往好玩里写'}`).join('\n')}\n${feedback}\n格式：每条线索 2 到 8 个汉字；不得含有对应密词里的字；不得出现数字。\n${late?lateSteps(nSets):`思考步骤：①站在对手角度看每一列历史线索，他们会以为每个编号是什么？哪些列已经暴露，哪些列他们理解错了（参考对手猜错的编号和讨论里的说法）。②给每个目标密词从线索库里挑，或照同样的宽度新写，再看它和本列历史线索合起来会不会圈出密词；已暴露的列尤其要换到毫不相干的角度。③能设陷阱就设：借对手的误解，让线索把他们引到错误的编号，同时确认队友看四个真实密词时只会对到目标。④每条线索做四次检验：好玩检验（只查强特征的那几条：念出来，朋友会不会嘴角一动，平淡的重写）；盲猜检验（单独这一句，局外人猜不猜得到密词）；队友检验（只看四个真实密词，另外三个代入是否都明显不成立）；对手检验（只看历史各列加这条线索，能否对上正确编号、能否猜出密词）。\n然后给出${deep()?` ${nSets} 套不同的完整方案（每套 3 条，按密码顺序）：第 1 套从线索库里挑最合适的三条；第 2 套现编，往好笑里写；第 3 套至少一条带嫁祸陷阱，没有可利用的误会就再换一组笑点${nSets>3?'；第 4 套最大胆，又好笑又让对手摸不着头脑':''}`:' 1 套方案（3 条，按密码顺序）'}。`}${late?'':'同一套里三条线索的路数各不相同。'}\n只回复 JSON：{"oppView":["1号：对手以为是…","2号：…","3号：…","4号：…"],"sets":[{"clues":["","",""],"idea":"一句话说明每条好玩在哪、为什么只有目标密词对得上","trick":"这套给对手设的陷阱，没有就留空"},{"clues":["","",""],"idea":"","trick":""},{"clues":["","",""],"idea":"","trick":""}]}`;
     let sets=[];
     for(let i=0;i<2&&!sets.length;i++){
       const t=await askText(p,deep()?'complex':'default',mm),o=parseObj(t);
@@ -757,12 +761,15 @@ async function aiEncrypt(T,o={}){
       if(Array.isArray(o?.oppView))oppView=o.oppView.map(String).join('；').slice(0,240);
       sets=raw.map(x=>({clues:validSet(x?.clues,T,c),idea:[x?.idea,x?.trick?'陷阱：'+x.trick:''].filter(Boolean).join('；').slice(0,200)})).filter(x=>x.clues).slice(0,nSets);
     }
-    if(plan&&!attempt)sets.unshift({clues:plan,idea:late?'精选题组的极限线索：不说词本身，拿四个词互相比':'精选题组的现成搭配：读着有意思，同一个词前后不重样'});
+    /* 第三轮起只用现编的成串线索：现成的比较型对手多半能猜中，写不出来时才拿它兜底 */
+    if(plan&&!attempt&&!late)sets.unshift({clues:plan,idea:'精选题组的现成搭配：读着有意思，同一个词前后不重样'});
+    /* 预演过的优先：同样猜得对、防得住时用它，AI 现编的明显更好才换 */
+    if(!attempt)sets.unshift(...pre.map(x=>({clues:x,pre:1,idea:'预演过的成串线索：单看跟词没关系，拿四个词比一比才对得上'})));
     if(!sets.length)continue;
     if(!deep())return{clues:sets[0].clues,note:sets[0].idea||'—'};
     const hot=[0,1,2].filter(i=>lanes[i]==='hot'),funOf=g=>g&&g.fun&&hot.length?hot.reduce((a,i)=>a+g.fun[i],0)/hot.length:null;
     /* 线索库以外新写的线索，先请局外人盲猜一遍 */
-    const lib=new Set(((S.study||{})[T]?.words||[]).flatMap(x=>(x.pool||[]).concat(x.low||[],x.edge||[]))),fresh=[...new Set(sets.flatMap(x=>x.clues))].filter(x=>!lib.has(x)),bl={};
+    const lib=new Set(((S.study||{})[T]?.words||[]).flatMap(x=>(x.pool||[]).concat(x.low||[],x.edge||[])).concat(...((S.study||{})[T]?.ser||[]))),fresh=[...new Set(sets.flatMap(x=>x.clues))].filter(x=>!lib.has(x)),bl={};
     if(fresh.length){setStatus('请局外人盲猜新写的线索…');try{const g=await aiBlind(fresh,mm);fresh.forEach((x,i)=>{bl[x]=g[i]})}catch(e){if(e?.code==='rate_limited')throw e}}
     const hitsOf=x=>x.clues.filter((cl,j)=>blindHit(bl[cl],w[c[j]-1]));
     setStatus(oppSim?'让模拟队友和模拟对手试猜…':'让模拟队友试猜…');
@@ -770,10 +777,13 @@ async function aiEncrypt(T,o={}){
     /* 队友猜错和被对手截中一样伤；谁已经离输只差一步，就更看重哪一头 */
     const wT=S.tok[T].b>=1?4.5:3,wO=(late?3:2.6)+(S.tok[O].w>=1?1.2:0);
     const sims=await Promise.all(sets.map(async x=>{
-      const[tm,op]=await Promise.all([aiGuess(T,true,x.clues,'default',true,mm,rd).catch(()=>null),oppSim?aiGuess(T,false,x.clues,'default',false,mm,rd).catch(()=>null):null]);
+      const foe=()=>aiGuess(T,false,x.clues,'default',false,mm,rd).catch(()=>null);
+      /* 第三轮起请两位模拟对手，一位猜错可能只是碰巧 */
+      const[tm,o1,o2]=await Promise.all([aiGuess(T,true,x.clues,'default',true,mm,rd).catch(()=>null),oppSim?foe():null,oppSim&&late?foe():null]),ops=[o1,o2].filter(Boolean),op=ops.find(same)||ops[0]||null;
+      const hurt=ops.length?ops.reduce((a,g)=>a+(same(g)?wO:part(g)*.5),0)/ops.length:0;
       const expo=op&&op.words?c.filter(k=>{const g=String(op.words[k-1]||''),r=w[k-1];return g&&(g.includes(r)||r.includes(g))}).length:0;
       const bh=hitsOf(x);
-      return{...x,bh,tmNull:!tm,tm:same(tm),op:op?same(op):null,opPart:part(op),expo,unk:tm?tm.unk:0,fun:funOf(tm),score:(funOf(tm)?(funOf(tm)-3)*1.6*hot.length/3:0)-bh.length*1.2-(tm?tm.unk:0)*.8+(same(tm)?wT:part(tm)*.5)-(same(op)?wO:part(op)*.5)-expo*(late?.2:high()?1.1:.7)+(op&&!part(op)?.3:0)};
+      return{...x,bh,tmNull:!tm,tm:same(tm),op:op?same(op):null,opPart:part(op),expo,unk:tm?tm.unk:0,fun:funOf(tm),score:(x.pre?.8:0)+(funOf(tm)?(funOf(tm)-3)*1.6*hot.length/3:0)-bh.length*1.2-(tm?tm.unk:0)*.8+(same(tm)?wT:part(tm)*.5)-hurt-expo*(late?.2:high()?1.1:.7)+(op&&ops.every(g=>!part(g))?.3:0)};
     }));
     const best=sims.concat(top||[]).reduce((a,b)=>b.score>a.score?b:a);top=best;
     if((best.tm&&best.unk<2&&!best.bh.length)||attempt===1||sims.every(x=>x.tmNull)){
@@ -784,6 +794,7 @@ async function aiEncrypt(T,o={}){
     feedback=(exposed.length?`上一轮这些线索单独拿给局外人就被猜出了密词，属于描述，不能再用：${exposed.join('、')}。换成宽得多的说法，或者直接用线索库里的。`:'')+(best.tm&&best.unk<2?'':'上一轮这些方案，普通中国玩家猜不对，或者有两条以上要靠冷门知识才懂，这次每条都要让队友一眼四选一：'+sims.map(x=>x.clues.join('、')).join('；'));
   }
   if(top)return{clues:top.clues,note:top.idea||'—'};
+  if(pre[0]||plan)return{clues:pre[0]||plan,note:'按精选题组的现成搭配出题'};
   throw new Error('AI 没能给出合规线索');
 }
 /* folk：模拟普通中国玩家来猜，并标出哪几条是靠冷门知识才懂的 */
@@ -808,8 +819,8 @@ function streamTo(c,key,i){return({text})=>{if(S.cur!==c||!c[key][i])return;c[ke
   if(pv)pv.textContent=c[key][i].who.replace('（AI）','')+'：'+abcText(text);else if(!el)render()}}
 const DECHINT='队友的线索很少直接描述密词。常见两种：一种是很宽的判断（如“家里有”“世上没有”“个头最小”“不沾水”），单看几乎没有信息，它的意思是“本队四个密词里只有这一个满足”，所以要把线索逐个套到四个密词上做四选一，不要嫌它宽泛；另一种是侧面联想。他也可能故意让线索表面像另一列历史线索的主题来迷惑对手，所以判断时以四个真实密词为准，别被历史列的表面主题带偏。';
 const INTHINT='对方加密者会故意换角度，还常用很宽的判断当线索（如“家里有”“世上没有”“个头最小”），这种线索的含义是“他们四个密词里只有这一个满足”。对付办法：给每个编号维护候选词，也就是同时满足该列全部线索的东西；新线索来了，看哪个编号的候选词最典型地满足它；还要用反面信息：一条宽判断归了某个编号，就说明另外三个编号的密词多半不满足它。历史很少时也要大胆推断。';
-const LATED='第三轮起，加密队友常常不再描述密词，而是拿四个密词互相比（共同点里谁占得最紧、某把尺子上谁排在头尾），还会故意让一条听着像另一列。所以别一条一条急着定：先列出每条能配哪几个词，再把三条放在一起，找三条都最说得通的那种排法。';
-const LATEI='第三轮起，对方常常不再描述密词，而是拿四个密词互相比，还会故意让一条线索听着像另一列的主题。最顺的读法可能是诱饵：先把四个密词猜具体，再检查有没有另一种排法让三条同时更说得通。';
+const LATED='第三轮起，加密队友常常不再描述密词，单看一条会觉得跟哪个词都没关系。三条往往是同一串：同一个说法只差程度（有点吵、很吵、吵到离谱），或者同一类比方（三个国家、三种天气、一周里的三天）。做法：先认出这一串比的是什么，再把四个密词按这个道理全部排好队，看三条各占哪个位置，空着的位置就是没用到的词，三条一起定，不要一条一条急着定。如果不成串，就是拿四个词互相比，或者故意听着像另一列。';
+const LATEI='第三轮起，对方常常不再描述密词，三条线索往往是同一串：只差程度，或者同一类比方，意思藏在三条互相之间的差别里。先把四个密词猜具体，再按这一串的道理给它们排队；听着像某一列主题的，可能是诱饵。';
 const interceptCtx=(T,O)=>`${RULE}\n\n你们是${TN[O]}，正在商量怎么截获${TN[T]}这次的密码。你们看不到${TN[T]}的密词，只知道他们以往的线索按编号归档如下：\n${histText(T,false)}\n你们之前截获他们的记录：\n${oppRecord(T)}\n他们本次的三条线索（记作 A、B、C）：\n${clueText(S.cur.clues)}\n当前标记：${TN[O]} 拦截${S.tok[O].w}；${TN[T]} 失败${S.tok[T].b}。${INTHINT}${S.round>=LATER?LATEI:''}`;
 const decodeCtx=T=>`${RULE}\n\n你们是${TN[T]}，正在一起解读本队加密者的线索。\n本队密词：${kwText(T)}\n本队历史线索：\n${histText(T,true)}\n加密队友本次的三条线索（记作 A、B、C）：\n${clueText(S.cur.clues)}\n${DECHINT}${S.round>=LATER?LATED:''}\n重要：对手就坐在旁边听着。发言里绝对不能出现任何一个密词，也不要解释密词的含义，只能用「1号」「2号」这样的编号来指代。`;
 const TALK='这是朋友聚会的轻松游戏，大家坐一桌，你们的讨论对手全听得见，不用避讳，可以开玩笑、互相抬杠、调侃对手出的线索。不要复述别人说过的话，每次开口都要带来点新东西：一个新读法、一个疑点，或者一个大胆的反转（比如“这条会不会是故意演给我们看的？”）。碰到好玩的线索，先接个梗或者笑一句再分析；碰到平淡的可以嫌弃两句。像朋友聊天一样说话：口语、简洁，不超过120字，不用标题和列表符号，提到线索就直接说线索本身。密词只叫 1 号到 4 号，线索只叫 A、B、C，别混。不要空行，最后接着写：提议 三位数字，依次是 A、B、C 的编号，比如 提议 312，三个编号互不相同';
