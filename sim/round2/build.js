@@ -1,0 +1,5 @@
+// 核对搭配原句 → lineups.json；用与 z1 相同的密码出两份复测题
+const {fs,G,W}=require('lib.js');const L=require('./clues.json');const P={};let bad=[],fs_=[0,0];for(const k of [1,2,3,4])Object.assign(P,JSON.parse(fs.readFileSync(`${__dirname}/r3/pick${k}.json`,'utf8')));
+const out=G.map((ws,g)=>P[g+1].map((pl,z)=>ws.map(w=>{let a=(pl[w]||[]).map(t=>t.replace(/\d$/,''));a.filter(t=>!L[w].some(x=>x.c===t)).forEach(t=>bad.push(w+':'+t));a=[...new Set(a.filter(t=>L[w].some(x=>x.c===t)))];for(const x of L[w]){if(a.length>=5)break;if(!a.includes(x.c)&&x.b)a.push(x.c)}a.forEach(t=>{fs_[0]+=L[w].find(x=>x.c===t).f;fs_[1]++});return a})));
+fs.writeFileSync(__dirname+'/lineups.json',JSON.stringify(out));console.log('组',out.length,'每组套数',[...new Set(out.map(x=>x.length))],'不合规句',bad.length,bad.slice(0,5).join(' '),'平均好玩分',(fs_[0]/fs_[1]).toFixed(2));
+const Q=require('job_z1.json');[0,1].forEach(z=>{let f=0;const q=Q.map(x=>{const u=[0,0,0,0];return{g:x.g,p:3,codes:x.codes,rounds:x.codes.map(c=>c.map(k=>{const t=out[x.g][z][k-1][u[k-1]++];f+=L[G[x.g][k-1]].find(y=>y.c===t).f;return t}))}});W(`job_y${z+1}.json`,q);console.log('第',z+1,'套出场句好玩分',(f/300).toFixed(2))});

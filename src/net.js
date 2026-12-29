@@ -107,7 +107,7 @@ function watchRoom(){
     if(!x||x.v!==1||!x.mp)return;
     if(S.mp&&S.gid===x.gid&&(S.rev||0)>=(x.rev||0))return;
     const k=S.mp?stepKey():'';S=x;
-    if(stepKey()!==k&&['chat','talk','note','settings','board-R','board-B'].includes(sheet)){sheet=null;renderSheet()}
+    if(stepKey()!==k&&['chat','talk','note','past','settings','board-R','board-B'].includes(sheet)){sheet=null;renderSheet()}
     render();
   },()=>{clearTimeout(t);if(R&&R.code===code)closeRoom('房间连接断开了')}));
 }

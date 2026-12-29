@@ -87,9 +87,11 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .hs b{font-weight:900;font-size:17px;letter-spacing:.1em;line-height:1.15;display:flex;align-items:center;gap:1px}.hs b .ic{width:15px;height:15px;opacity:.7}
 .hs b u{text-decoration:none;font:900 13px/1.4 "Noto Sans SC",sans-serif;letter-spacing:0;background:var(--gG);color:#2a1d05;border-radius:6px;padding:0 5px;margin-inline-start:5px;text-shadow:none}
 .tks{display:flex;align-items:center;gap:8px}
-.tg{display:flex;gap:3px}.tg.k{padding-inline-start:8px;border-inline-start:1px solid rgba(246,230,182,.5)}
+.tg{display:flex;gap:3px}.tg.k{padding-inline-start:8px;border-inline-start:1px solid rgba(246,230,182,.22)}
 .tk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;line-height:1;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.2);color:rgba(255,255,255,.5);text-shadow:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
 .tk.k{border-radius:6px}
+/* 还没拿到的标记：字淡、边淡、整体虚化，只留个位置；拿到时才清晰亮起 */
+.tk:not(.on){color:rgba(255,255,255,.2);border-color:rgba(255,255,255,.16);background:rgba(0,0,0,.12);box-shadow:none;filter:blur(1px)}
 .tk.w.on{background:radial-gradient(circle at 34% 26%,#fff7d8,#e6c47a 52%,#a87a30);color:#2a1d05;font-weight:900;border-color:#6d4f1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px rgba(0,0,0,.45),0 0 10px rgba(246,230,182,.55)}
 .tk.k.on{background:linear-gradient(160deg,#4d5269,#1d1f2b 55%,#000);color:#fff;font-weight:900;border-color:#fff;box-shadow:0 2px 4px rgba(0,0,0,.45)}
 .tk.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
@@ -115,7 +117,7 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .code{display:flex;gap:6px}
 .dial{width:38px;height:46px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.07) 0 47%,rgba(0,0,0,.65) 47% 50.5%,transparent 50.5%),linear-gradient(180deg,#363a4d,#1a1c26 50%,#0b0c11);color:var(--brass-hi);display:grid;place-items:center;font-family:var(--disp);font-size:32px;line-height:1;text-shadow:0 0 10px rgba(230,196,122,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.5),0 0 0 1px var(--brass),0 4px 8px -2px rgba(0,0,0,.45);border:1px solid #000}
 .dial.s{width:30px;height:36px;font-size:24px;border-radius:8px}
-.clu{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:center}
+.clu{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:3px 8px;align-items:center}
 .clu input{font-family:var(--serif);font-weight:700;font-size:17px}
 .ctag{display:flex;align-items:center;gap:5px;min-width:86px;height:46px;border-radius:12px;border:1px solid var(--red3);padding:0 9px;color:#fff;font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),var(--sh);text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .ctag.R{background:var(--deco),var(--gR)}.ctag.B{background:var(--deco),var(--gB);border-color:var(--blue3)}.ctag b{font-family:var(--disp);font-weight:400;font-size:24px;color:var(--brass-hi)}
@@ -135,7 +137,7 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 
 /* 选编号 */
 .pk{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--gP);border:1px solid var(--line2);border-radius:14px;padding:5px 6px 5px 8px;box-shadow:var(--hi),var(--sh)}
-.pk>i,.slip>i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--gG);color:#2a1d05;display:grid;place-items:center;font-size:13px;font-weight:900;flex:none;border:1px solid var(--brass-lo);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.pk>i,.slip>i,.clu>.abc{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--gG);color:#2a1d05;display:grid;place-items:center;font-size:13px;font-weight:900;flex:none;border:1px solid var(--brass-lo);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 .pk .clue{font-family:var(--serif);font-size:17px;font-weight:700;overflow-wrap:anywhere;line-height:1.25}
 .nums{display:flex;gap:5px}
 .nb{width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--gP);font-family:var(--disp);font-size:24px;padding:0;box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.1)),inset 0 -2px 0 light-dark(rgba(60,44,12,.1),rgba(0,0,0,.4)),0 2px 4px -1px light-dark(rgba(60,44,12,.35),rgba(0,0,0,.7));transition:transform .06s,box-shadow .06s}
@@ -261,6 +263,8 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .ccard b{font-size:15px;display:flex;gap:6px;align-items:baseline}.ccard b i{font-style:normal;font-size:13px;font-weight:700;color:var(--brass-lo)}
 .ccard small{font-size:13px;line-height:1.3;color:var(--mut)}.ccard em{font-style:normal;font-size:13px;font-weight:700;color:var(--redD)}.ccard em.B{color:var(--blueD)}
 .ccard.on{background:var(--gG);color:#2a1d05;border-color:var(--brass-lo)}.ccard.on small,.ccard.on b i{color:#5d4710}
+.scan .slip{transition:border-color .3s,box-shadow .3s}.scan[data-k=A] .slip:nth-child(1),.scan[data-k=B] .slip:nth-child(2),.scan[data-k=C] .slip:nth-child(3),.scan[data-k=all] .slip{border-color:var(--brass);box-shadow:var(--hi),0 0 0 2px rgba(214,174,92,.5),0 6px 14px rgba(80,55,10,.22);animation:nudgex .45s ease-out}
+@keyframes nudgex{0%{transform:none}40%{transform:translateX(6px)}100%{transform:none}}
 .think .say{position:relative;font-size:15px;font-weight:700;letter-spacing:.02em;padding:6px 14px 7px;border-radius:14px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--sh);animation:popin .4s cubic-bezier(.3,1.6,.5,1) both .3s}
 .think .say::before{content:"";position:absolute;left:50%;top:-6px;width:10px;height:10px;translate:-50% 0;rotate:45deg;background:var(--card);border:solid var(--line2);border-width:1px 0 0 1px}
 .rc .rqs{display:flex;gap:5px;align-items:center;justify-content:center;text-align:start;animation:popin .4s cubic-bezier(.3,1.6,.5,1) both}
@@ -287,9 +291,12 @@ input::placeholder{color:var(--mut);font-family:"Noto Sans SC",sans-serif;font-w
 .mrow>span:first-child{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--brass-hi);background:var(--gK);flex:none;border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px color-mix(in srgb,var(--brass) 70%,transparent)}
 .mrow>span.R{background:var(--gR);color:#fff;border-color:var(--red3)}.mrow>span.B{background:var(--gB);color:#fff;border-color:var(--blue3)}.mrow>span.G{background:var(--gG);color:#2a1d05;border-color:var(--brass-lo)}
 .mrow small{display:block;font-weight:400;font-size:13px;color:var(--mut);line-height:1.25}
-claude-share,claude-comment{display:block}claude-share[hidden],claude-comment[hidden]{display:none}.rcode claude-share{flex:none}
+claude-share{display:block}claude-share[hidden]{display:none}.rcode claude-share{flex:none}
 .fld{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .duo2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pline{display:grid;gap:2px;font-size:14px;line-height:1.4;padding:6px 10px 7px;border-radius:12px;border:1px solid var(--line);background:var(--gP)}
+.pline span{display:flex;flex-wrap:wrap;gap:2px 12px;font-family:var(--serif)}.pline i{font-style:normal;font-family:"Noto Sans SC",sans-serif;color:var(--brass-lo);margin-inline-end:4px}.pline u{text-decoration:none;font-family:"Noto Sans SC",sans-serif;font-weight:500;font-size:13px;color:var(--mut);margin-inline-start:4px}
+.pline em{font-style:normal;font-size:13px;font-weight:700}.pline em.ok{color:var(--ok)}.pline em.bad{color:var(--bad)}
 .sec{font-size:15px;font-weight:900;letter-spacing:.06em;margin-top:4px;display:flex;align-items:center;gap:8px}.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
 
 /* 教程 */
