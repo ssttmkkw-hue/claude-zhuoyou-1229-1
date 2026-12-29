@@ -5,6 +5,8 @@
 
 手机竖屏的两队猜词传讯游戏：每队守四个密词，写线索、猜密码、截情报。可以一个人对战 AI，也可以开房间多人一起玩，支持 4、6、8 人场。
 
+做其他桌游时可以参考：[桌游打磨经验总结](docs/桌游打磨经验总结.md)
+
 ## 部署到 Render
 
 1. 打开 https://dashboard.render.com/blueprints ，点 New Blueprint Instance，选这个仓库（会读取 `render.yaml`）。
