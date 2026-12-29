@@ -4,6 +4,7 @@ function migrate(){
   delete S.cover;delete S.deal;S.study=S.study||{};S.st=S.st||'';
   if(!S.mp){const all=S.seats.R.concat(S.seats.B),watch=all.every(x=>x.ai);all.forEach((x,i)=>x.ai=watch||i>0)}
   S.opts.size=S.seats.R.length*2;
+  if(!S.mp){const leg=x=>/^[RB][1-4]$/.test(x.n);if(S.seats.R.concat(S.seats.B).some(leg)){const keep=T=>S.seats[T].map(x=>leg(x)?(x.ai?null:{...x,n:soloName()}):x);S.seats=mkSeats(S.opts.size,{R:keep('R'),B:keep('B')})}}
   if(S.opts.mv!==2){if(S.opts.ai!=='quick')S.opts.ai='high';S.opts.mv=2}
   if(S.stage==='deal'&&new Set(S.words.R.concat(S.words.B).map(w=>w.length)).size>1)deal();
   const c=S.cur;if(!c)return;
