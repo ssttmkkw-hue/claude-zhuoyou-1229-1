@@ -25,11 +25,13 @@ g.S = g.fresh(); g.S.stage = 'over'; g.command('again'); assert.equal(g.S.first,
 /* 每组题连打四轮同一个词：不能连着两次强特征，也不能重复 */
 g.SETS.forEach((set, n) => {
   assert(set.q.length === 4 && set.q.every((q, k) => q.length === 4 && q.every(c => ![...set.w[k]].some(ch => c.includes(ch)))), '低暴露线索不合规：' + set.w);
+  assert(set.e.length === 4 && set.e.every((q, k) => q.length === 3 && q.every(c => c.length <= 8 && ![...set.w[k]].some(ch => c.includes(ch)))), '极限线索不合规：' + set.w);
   g.S = g.fresh(); g.setTeam('R', n); const S = g.S; S.seats.R.forEach(s => { s.ai = true; });
   let last = null; const seen = new Set();
   for (let r = 1; r <= 4; r++) {
     S.round = r; const lane = g.laneOf('R', 1, r), clues = g.planClues('R', [1, 2, 3], r);
     assert(!(lane === 'hot' && last === 'hot'), '连着两次强特征'); last = lane;
+    if (r >= 3) { assert.equal(lane, 'edge', '第三轮起走极限打法'); if (r === 3) clues.forEach((t, i) => assert(S.study.R.words[i].edge.includes(t), '第三轮没用比较型线索：' + t)); }
     clues.forEach((t, i) => { assert(t && !seen.has(t), '线索重复：' + t); seen.add(t); S.hist.R[i].push({ r, t }); });
   }
 });
