@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const stub = read('server/room.js').match(/const STUB = `([\s\S]*?)`;/)[1];
-const g = vm.runInNewContext(stub + read('src/game.js') + '\n' + read('src/room.js') + '\n({get S(){return S},set S(v){S=v},fresh,settled,isOver,finish,laneOf,planClues,setTeam,parseCode,abcText,command,SETS})',
+const g = vm.runInNewContext(stub + read('src/game.js') + '\n' + read('src/room.js') + '\n({get S(){return S},set S(v){S=v},fresh,settled,isOver,finish,laneOf,planClues,planSeries,setTeam,parseCode,abcText,command,SETS})',
   { console, setTimeout, window: { JM_PACE: 0 }, SRV: { push() {}, toast() {}, online: () => true, models: () => [] }, localStorage: { getItem: () => null, setItem() {} } });
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -33,6 +33,18 @@ g.SETS.forEach((set, n) => {
     assert(!(lane === 'hot' && last === 'hot'), '连着两次强特征'); last = lane;
     if (r >= 3) { assert.equal(lane, 'edge', '第三轮起走极限打法'); if (r === 3) clues.forEach((t, i) => assert(S.study.R.words[i].edge.includes(t), '第三轮没用比较型线索：' + t)); }
     clues.forEach((t, i) => { assert(t && !seen.has(t), '线索重复：' + t); seen.add(t); S.hist.R[i].push({ r, t }); });
+  }
+});
+
+/* 预演过的成串线索：每组够用，任何密码都能取出三条合规的，同一串一局只出一次 */
+g.SETS.forEach((set, n) => {
+  assert((set.m || []).length >= 4, '成串线索不够：' + set.w);
+  set.m.forEach(m => { assert(m.length === 4 && new Set(m).size === 4, '成串线索不全：' + set.w); m.forEach(t => assert(t.length >= 2 && t.length <= 8 && !set.w.some(w => [...w].some(c => t.includes(c))), '成串线索不合规：' + set.w + ' ' + t)); });
+  g.S = g.fresh(); g.setTeam('R', n); const S = g.S, seen = new Set();
+  for (let r = 3; r < 3 + set.m.length; r++) {
+    const c = [[1, 2, 3], [4, 3, 2], [2, 4, 1]][r % 3], l = g.planSeries('R', c); assert(l.length, '成串线索提前用完：' + set.w);
+    const ser = S.study.R.ser.find(m => c.every((k, i) => m[k - 1] === l[0][i])); assert(ser && !seen.has(ser.join()), '同一串重复使用：' + set.w); seen.add(ser.join());
+    c.forEach((k, i) => { assert.equal(set.w[set.m.find(m => m.includes(l[0][i]) && ser.every(t => m.includes(t))).indexOf(l[0][i])], S.words.R[k - 1], '线索和词没对上'); S.hist.R[k - 1].push({ r, t: l[0][i] }); });
   }
 });
 
