@@ -1,0 +1,374 @@
+/* ---------- 图形：特工头像、图标、插画 ---------- */
+const ICONS={
+  play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  book:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.9M12 17h.01"/>',
+  send:'<path d="M4 12l16-8-6 16-3-7z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chat:'<path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/>',redo:'<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4.5 4v5h5"/>',copy:'<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
+  next:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01"/>',chev:'<path d="M9 6l6 6-6 6"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',group:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6"/><circle cx="17.2" cy="9.5" r="2.5"/><path d="M17 14c2.4.3 4 2 4 4.6"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+
+/* 每个座位的特工各有长相：帽子、眼镜、发型、胡子、外套。无描边的分层色块，靠明暗做立体感 */
+const LOOK={R:[{hat:'beret',hc:'gHat',gl:'cat',hair:'bob',hcol:'#6d3520',lips:1,coat:'gCamel'},{hat:'cap',hc:'gCamel',gl:'round',coat:'gSuit',scarf:1,skin:2,hair:'short',hcol:'#2a2020'},
+    {hat:'panama',hc:'gIvory',gl:'bar',hair:'short',hcol:'#1d1a1c',coat:'gIvory'},{hat:'fedora',hc:'gCamel',gl:'mono',stache:1,coat:'gCamel',skin:2}],
+  B:[{hat:'fedora',hc:'gHat',gl:'bar',stache:1,coat:'gSuit'},{hat:'bowler',hc:'gHat',gl:'mono',coat:'gSuit',skin:2,scarf:1},
+    {hat:'beret',hc:'gIvory',gl:'round',hair:'bob',hcol:'#2a1c1a',lips:1,coat:'gIvory'},{hat:'cap',hc:'gHat',gl:'bar',stubble:1,coat:'gCamel',hair:'short',hcol:'#3a2a20'}]};
+function agent(o){
+  const H=`url(#${o.hc})`,C=`url(#${o.coat})`,dark=o.hc==='gHat',band=dark?'url(#gGold)':'#262938',sk=o.skin===2?['url(#gSkin2)','#c98f62','#b77c52']:['url(#gSkin)','#e3b089','#c98d68'];
+  const hat={
+    fedora:`<g transform="rotate(-6 50 24)"><ellipse cx="50" cy="25.5" rx="31.5" ry="6.4" fill="${H}"/><ellipse cx="50" cy="25.5" rx="31.5" ry="6.4" fill="#000" opacity=".34"/><path d="M32 25C31 9 36 3.5 43 5.2Q50 8.6 57 5.2C64 3.5 69 9 68 25Z" fill="${H}"/><path d="M52 6.8Q54.5 6.6 57 5.2C64 3.500 69 9 68 25H52Z" fill="#000" opacity=".2"/><path d="M32 25c-.2-3 0-5.600.5-8.200Q50 12.2 67.500 16.800c.5 2.600.7 5.200.5 8.200Q50 19.400 32 25Z" fill="${band}"/><path d="M36 17C36 10.500 38.500 7.800 42.500 7.400" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
+    panama:`<g transform="rotate(-4 50 24)"><ellipse cx="50" cy="26" rx="34" ry="6.6" fill="${H}"/><ellipse cx="50" cy="27.400" rx="30" ry="4.200" fill="#000" opacity=".16"/><path d="M32 25C31 9 36 3.5 43 5.2Q50 8.6 57 5.2C64 3.5 69 9 68 25Z" fill="${H}"/><path d="M52 6.8Q54.5 6.6 57 5.2C64 3.5 69 9 68 25H52Z" fill="#000" opacity=".12"/><path d="M32 25c-.2-3 0-5.6.5-8.2Q50 12.2 67.5 16.8c.5 2.6.7 5.2.5 8.2Q50 19.4 32 25Z" fill="${band}"/><path d="M36 17C36 10.5 38.5 7.8 42.5 7.4" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
+    beret:`<path d="M24.500 27.500C18 8 62-2.500 76.500 13.500C83 22 65 27 48 27C38 27 28 31.500 24.500 27.500Z" fill="${H}"/><path d="M52 4.600C64 3.600 74 9.500 76.500 14.500C79.500 21 68 25.200 56 26.200Z" fill="#000" opacity="${dark?.4:.14}"/><path d="M30 14C36 7.500 46 5 54 5.200" stroke="#fff" stroke-opacity="${dark?.2:.55}" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="M26 27.200Q49 20.500 72.500 21.500" stroke="${band}" stroke-width="3" fill="none"/><path d="M50 4.400l2.800-6" stroke="${dark?'#2c3042':'#bdb39c'}" stroke-width="3" stroke-linecap="round"/><circle cx="33.500" cy="20.500" r="2.600" fill="url(#gGold)"/><circle cx="33" cy="20" r=".9" fill="#fff" opacity=".8"/>`,
+    cap:`<path d="M84.500 26.500Q78.500 32.500 66 28.200L60 22Q74 20.500 84.500 26.500Z" fill="${H}"/><path d="M84.500 26.500Q78.500 32.500 66 28.200L60 22Q74 20.500 84.500 26.500Z" fill="#000" opacity=".4"/><path d="M28.500 27.500C26 6 70.500 3.500 72 22.500Q50 17 28.500 27.500Z" fill="${H}"/><path d="M52 7.200C64 7.600 71.500 13.500 72 22.500Q62 20 52 19.800Z" fill="#000" opacity=".2"/><path d="M50 7Q43.500 15 41.500 22.800M50 7Q58.500 13.500 61.500 20.600" stroke="#000" stroke-opacity=".28" stroke-width="1" fill="none"/><path d="M33 18C34.500 12.500 39 9.200 44.500 8.200" stroke="#fff" stroke-opacity="${dark?.2:.4}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="50" cy="7" r="2" fill="${band}"/><path d="M29 25.200Q50 17.200 71.800 21.200" stroke="${band}" stroke-width="2.600" fill="none"/>`,
+    bowler:`<ellipse cx="50" cy="25.500" rx="27.500" ry="5.400" fill="${H}"/><ellipse cx="50" cy="25.500" rx="27.500" ry="5.400" fill="#000" opacity=".34"/><path d="M33 25C33-1.500 67-1.500 67 25Z" fill="${H}"/><path d="M52 5.200C61 6 67 12.500 67 25H52Z" fill="#000" opacity=".2"/><path d="M33 25c0-3 .1-5.200.6-7.400Q50 13.400 66.400 17.600c.5 2.200.6 4.400.6 7.400Q50 19.800 33 25Z" fill="${band}"/><path d="M37.500 17C38 11 41 7.500 45.500 6.500" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>`}[o.hat];
+  const glint='stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"';
+  const gl={
+    bar:`<path d="M31.200 36.800h17q1.500 0 1.500 1.500v2.700q0 6.200-8.700 6.200t-9.300-6.700z" fill="url(#gLens)"/><path d="M68.800 36.800h-17q-1.500 0-1.500 1.500v2.700q0 6.200 8.700 6.200t9.300-6.700z" fill="url(#gLens)"/><path d="M30.500 36h39v2.500h-39z" fill="#0c0d13"/><path d="M34.500 40.200l5.500-1.500M54.500 40.200l5.500-1.500" ${glint} fill="none"/>`,
+    round:`<circle cx="41" cy="41.500" r="7.300" fill="url(#gLens)" stroke="url(#gGold)" stroke-width="1.400"/><circle cx="59" cy="41.500" r="7.300" fill="url(#gLens)" stroke="url(#gGold)" stroke-width="1.400"/><path d="M48.200 40.300q1.800-1.700 3.600 0M33.700 40.500l-2.700-1M66.300 40.500l2.700-1" stroke="#c9a45c" stroke-width="1.400" fill="none" stroke-linecap="round"/><path d="M37 39.500l4-2.300M55 39.500l4-2.300" ${glint} fill="none"/>`,
+    cat:`<path d="M28.500 33.200L48.200 37Q48.500 47.200 40.500 47.200Q33 47.200 31.800 38.500Z" fill="url(#gLens)"/><path d="M71.500 33.200L51.800 37Q51.500 47.200 59.500 47.200Q67 47.200 68.200 38.500Z" fill="url(#gLens)"/><path d="M48 38.200h4" stroke="#0c0d13" stroke-width="2"/><circle cx="30.800" cy="34.600" r="1.100" fill="url(#gGold)"/><circle cx="69.200" cy="34.600" r="1.100" fill="url(#gGold)"/><path d="M35.500 40l6 1.200M58.500 41.200l6-1.200" ${glint} fill="none"/>`,
+    mono:`<ellipse cx="41.500" cy="41.500" rx="2.300" ry="2.600" fill="#17181f"/><ellipse cx="58.500" cy="41.500" rx="2.300" ry="2.600" fill="#17181f"/><circle cx="42.200" cy="40.700" r=".7" fill="#fff"/><circle cx="59.200" cy="40.700" r=".7" fill="#fff"/><path d="M36.500 35.800q5-2.800 9.500-.4M54 35q4.500-2 9.500 1" stroke="#17181f" stroke-width="1.900" fill="none" stroke-linecap="round"/><circle cx="58.500" cy="41.500" r="7.800" fill="#fff" fill-opacity=".3" stroke="url(#gGold)" stroke-width="1.900"/><path d="M54.500 38.500l3-2" ${glint} fill="none"/><path d="M66.200 43.500Q71.500 55 67.500 69" stroke="#c9a45c" stroke-width="1.100" fill="none"/>`}[o.gl];
+  const hairB=o.hair==='bob'?`<path d="M25.500 44C22.500 13 77.500 13 74.500 44L76 63.500Q68 68.500 62 62L62 40H38L38 62Q32 68.500 24 63.500Z" fill="${o.hcol}"/><path d="M62 40h12.500l1.500 23.500Q68 68.500 62 62Z" fill="#000" opacity=".22"/>`:'';
+  const hairF=o.hair==='bob'?`<path d="M31.500 41C31 34 33 29.500 37.500 27.500L37 44Q34.200 51 33.600 58.500 30.800 50 31.500 41Z" fill="${o.hcol}"/><path d="M68.500 41C69 34 67 29.500 62.500 27.500L63 44Q65.800 51 66.400 58.500 69.200 50 68.500 41Z" fill="${o.hcol}"/><path d="M34.200 32.500Q33 40 33.800 49" stroke="#fff" stroke-opacity=".22" stroke-width="1.200" fill="none" stroke-linecap="round"/>`
+    :o.hair==='short'?`<path d="M31.500 41C31.400 34 33 29.500 36.500 27.200L36.200 36.500 33.400 43.500ZM68.500 41C68.600 34 67 29.500 63.500 27.200L63.800 36.500 66.600 43.500Z" fill="${o.hcol}"/>`:'';
+  return `${hairB}
+<path d="M3 104C3 82 21 72 39 68L50 76 61 68C79 72 97 82 97 104Z" fill="${C}"/><path d="M50 76 61 68C79 72 97 82 97 104H50Z" fill="#000" opacity=".2"/><path d="M14 104C14 90 20 80 30 74" stroke="#fff" stroke-opacity=".14" stroke-width="1.600" fill="none" stroke-linecap="round"/>
+<path d="M43.500 51h13v11.500q-6.500 5.500-13 0z" fill="${sk[1]}"/><path d="M43.500 55.500q6.500 5 13 0v-4.500h-13z" fill="#000" opacity=".16"/>
+${o.scarf?`<path d="M35 63C42 70.500 58 70.500 65 63L67.500 71C58 79.500 42 79.500 32.500 71Z" fill="url(#gIvory)"/><path d="M50 69.500C56 69.500 61.500 67 65 63L67.500 71C63 75.500 56.500 77.800 50 77.800Z" fill="#000" opacity=".12"/><path d="M55 74l8-2.500 2.500 17-9 1.500z" fill="url(#gIvory)"/><path d="M57.200 82.500l8-1.600M56.600 86.500l8.600-1.600" stroke="#c13a2c" stroke-width="1.300" opacity=".75"/>`
+    :`<path d="M43 58 50 80 57 58Z" fill="#f7f2e6"/><path d="M50 62.500l-3.200 3.300 1.700 3.300-2.500 9.900 4 5.500 4-5.500-2.500-9.900 1.700-3.300z" fill="url(#gGold)"/><path d="M50 62.500l3.200 3.300-1.700 3.300 2.500 9.900-4 5.500z" fill="#000" opacity=".16"/>`}
+<path d="M39 68 44.200 57 50 79 41 89.500 30.500 73.500Z" fill="${C}"/><path d="M39 68 44.200 57 50 79 41 89.500 30.500 73.500Z" fill="#fff" opacity=".1"/><path d="M61 68 55.800 57 50 79 59 89.500 69.500 73.500Z" fill="${C}"/><path d="M61 68 55.800 57 50 79 59 89.500 69.500 73.500Z" fill="#000" opacity=".2"/>
+<ellipse cx="31" cy="44.500" rx="2.900" ry="4.700" fill="${sk[1]}"/><ellipse cx="69" cy="44.500" rx="2.900" ry="4.700" fill="${sk[2]}"/>
+<path d="M31.500 40C31.500 25 68.500 25 68.500 40C68.500 53.500 60 65 50 65C40 65 31.500 53.500 31.500 40Z" fill="${sk[0]}"/><path d="M53 27.200C62.500 28.500 68.500 33.500 68.500 40C68.500 53.500 60 65 50 65C57.500 60.500 60.500 50.500 59.500 40.500C59 34.500 57 30 53 27.200Z" fill="${sk[1]}" opacity=".6"/>
+<ellipse cx="50" cy="29.800" rx="17.800" ry="4.800" fill="#6b3a22" opacity=".34"/>
+${o.stubble?`<path d="M34.500 49.500C37.500 60 44 65 50 65C56 65 62.500 60 65.500 49.500C60 56 40 56 34.500 49.500Z" fill="#17181f" opacity=".17"/>`:''}
+<path d="M50.600 44.500c1.900 3.300 1.600 5.500-1.500 6.200" stroke="${sk[2]}" stroke-width="1.500" fill="none" stroke-linecap="round"/>
+${o.stache?'<path d="M38.200 55.400C43 50.500 47.200 51.600 50 54.200C52.800 51.600 57 50.500 61.800 55.400C56.500 57.900 53 57.400 50 55.600C47 57.400 43.500 57.900 38.200 55.400Z" fill="#17181f"/>'
+    :o.lips?'<path d="M44.200 56.400q2.900-1.700 5.800-.3 2.900-1.400 5.800.3-2.300 3.700-5.800 3.700t-5.800-3.700z" fill="#c13a2c"/><path d="M44.200 56.400q5.800 1.500 11.600 0" stroke="#84201a" stroke-width=".8" fill="none"/>'
+    :'<path d="M44.500 56.200q5.800 3.600 11.500-1" stroke="#8a4a3a" stroke-width="1.900" fill="none" stroke-linecap="round"/>'}
+${hairF}${gl}${hat}`;
+}
+const avatar=(T,i,cls='')=>`<span class="av ${T} ${cls}"><svg viewBox="0 0 100 100" aria-hidden="true">${agent(LOOK[T][i]||LOOK[T][0])}</svg></span>`;
+const seatIdx=(T,who)=>Math.max(0,S.seats[T].findIndex(s=>String(who).replace('（AI）','')===s.n));
+
+const DF='font-family="ZCOOL QingKe HuangYou,Noto Sans SC,sans-serif"';
+const HERO=`<svg viewBox="0 0 390 270" preserveAspectRatio="xMidYMax slice" role="img" aria-label="红队特工和蓝队特工隔着一封密信对峙">
+<rect width="390" height="270" fill="url(#hNight)"/>
+<g stroke="#dcb667" stroke-width="1" opacity=".3">${Array.from({length:25},(_,i)=>{const a=(-84+i*7)*Math.PI/180;return `<path d="M195 300L${(195+Math.sin(a)*420).toFixed(1)} ${(300-Math.cos(a)*420).toFixed(1)}"/>`}).join('')}</g>
+<ellipse cx="92" cy="170" rx="150" ry="150" fill="url(#hR)"/><ellipse cx="298" cy="170" rx="150" ry="150" fill="url(#hB)"/>
+<rect width="390" height="270" fill="url(#hDots)"/>
+<g fill="none" stroke="#f3dfa6"><circle cx="195" cy="52" r="74" stroke-width="1" opacity=".5"/><circle cx="195" cy="52" r="86" stroke-width="5" stroke-dasharray="1.500 9.750" opacity=".55"/><circle cx="195" cy="52" r="98" stroke-width="1" opacity=".35"/></g>
+<ellipse cx="195" cy="60" rx="110" ry="70" fill="url(#hSpot)"/>
+<g transform="translate(-10 80) scale(1.94)">${agent(LOOK.R[0])}</g><g transform="translate(206 80) scale(1.94)">${agent(LOOK.B[0])}</g>
+<rect y="170" width="390" height="100" fill="url(#hFloor)"/>
+${[3,1,4].map((n,i)=>`<g transform="translate(${153+i*42} 44) rotate(${[-6,2,-3][i]})"><rect x="-15" y="-18" width="34" height="46" rx="8" fill="#000" opacity=".35"/><rect x="-17" y="-23" width="34" height="46" rx="8" fill="url(#gDial)" stroke="url(#gGold)" stroke-width="1.600"/><rect x="-14" y="-20" width="28" height="19" rx="5" fill="#fff" opacity=".06"/><path d="M-16 0h32" stroke="#000" stroke-opacity=".6" stroke-width="1.400"/><text y="12" text-anchor="middle" ${DF} font-size="33" fill="url(#gGold)">${n}</text></g>`).join('')}
+<g transform="translate(195 212) rotate(-6)"><rect x="-43" y="-25" width="94" height="62" rx="5" fill="#000" opacity=".4"/><rect x="-47" y="-31" width="94" height="62" rx="5" fill="url(#gPaper)"/><path d="M-47 31L-8 -2M47 31L8 -2" stroke="#b9ad92" stroke-width="1.200"/><path d="M-47 -28Q-47 -31 -43 -31H43Q47 -31 47 -28L4 7Q0 10 -4 7Z" fill="#f4eddc" stroke="#b9ad92" stroke-width="1.200" stroke-linejoin="round"/><circle cy="8" r="12.500" fill="#000" opacity=".25" transform="translate(1.500 2)"/><circle cy="8" r="12.500" fill="url(#gCardR)"/><circle cy="8" r="9.200" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/><text y="13" text-anchor="middle" font-size="13" font-weight="900" fill="#fbeedd">密</text></g>
+</svg>`;
+const CUP=`<svg class="cup" viewBox="0 0 120 110" aria-hidden="true"><path d="M31 24H14v6a17 17 0 0 0 20 17M89 24h17v6a17 17 0 0 1-20 17" fill="none" stroke="url(#gGold)" stroke-width="5"/><path d="M30 10h60v30a30 30 0 0 1-60 0z" fill="url(#gGold)"/><path d="M60 10h30v30a30 30 0 0 1-30 30z" fill="#7a5417" opacity=".3"/><path d="M38 18v20a22 22 0 0 0 6 15" stroke="#fff" stroke-width="4.500" fill="none" stroke-linecap="round" opacity=".65"/><path d="M52 70h16l3 15H49z" fill="url(#gGold)"/><path d="M60 70h8l3 15H60z" fill="#7a5417" opacity=".3"/><rect x="33" y="85" width="54" height="15" rx="5" fill="url(#gDial)"/><rect x="33.600" y="85.600" width="52.800" height="13.800" rx="4.400" fill="none" stroke="url(#gGold)" stroke-width="1.200"/></svg>`;
+
+/* 教程插画的小零件 */
+const P={
+  svg:(bg,inner)=>`<svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="${bg}"/><rect width="320" height="150" fill="url(#hDots)"/><rect width="320" height="150" fill="url(#gShade)"/>${inner}</svg>`,
+  card:(x,y,n,w,col='#cf3427',r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-24" y="-32" width="54" height="72" rx="10" fill="#000" opacity=".22"/><rect x="-27" y="-36" width="54" height="72" rx="10" fill="${col==='#2257d4'?'url(#gCardB)':'url(#gCardR)'}" stroke="#191a20" stroke-opacity=".55" stroke-width="1.200"/><path d="M-27 12h54v14a10 10 0 0 1-10 10h-34a10 10 0 0 1-10-10z" fill="#000" opacity=".2"/><text y="-4" text-anchor="middle" ${DF} font-size="32" fill="#fff">${n}</text><text y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${w}</text></g>`,
+  dial:(x,y,n)=>`<g transform="translate(${x} ${y})"><rect x="-16" y="-20" width="32" height="40" rx="8" fill="url(#gDial)" stroke="url(#gGold)" stroke-width="1.400"/><path d="M-14 0h28" stroke="#000" stroke-opacity=".55" stroke-width="1.4"/><text y="11" text-anchor="middle" ${DF} font-size="29" fill="#ffcf33">${n}</text></g>`,
+  slip:(x,y,t,r=0,w=108)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w/2}" y="-14" width="${w}" height="28" rx="8" fill="url(#gPaper)" stroke="#191a20" stroke-opacity=".55" stroke-width="1.200"/><text y="5.5" text-anchor="middle" font-size="15" font-weight="700" fill="#191a20">${t}</text></g>`,
+  tok:(x,y,k)=>`<g transform="translate(${x} ${y})">${k?'<rect x="-21" y="-21" width="42" height="42" rx="10" fill="url(#gDial)" stroke="url(#gGold)" stroke-width="1.400"/>':'<circle r="22" fill="url(#gGold)" stroke="#191a20" stroke-opacity=".55" stroke-width="1.200"/><circle r="16" fill="none" stroke="#191a20" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 3"/>'}<text y="6" text-anchor="middle" font-size="17" font-weight="900" fill="${k?'#fff':'#191a20'}">${k?'误':'截'}</text></g>`,
+  face:(T,i,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${agent(LOOK[T][i])}</g>`,
+  mark:(x,y,ok)=>`<g transform="translate(${x} ${y})"><circle r="13" fill="${ok?'#11804a':'#c22f22'}" stroke="#191a20" stroke-opacity=".55" stroke-width="1.200"/><path d="${ok?'M-6 0l4 5 8-9':'M-5 -5l10 10M5 -5l-10 10'}" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  txt:(x,y,t,fill='#191a20',size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fill}">${t}</text>`};
+const TUT=[
+  {t:'两队，各四个密词',d:'玩家分成红蓝两队，每队 2 到 4 人，真人不够的座位由 AI 补上。每队有 4 个密词，编号 1 到 4，字数相同，整局不变，只有本队看得到。',
+   pic:P.svg('#efe3c4',P.card(58,80,1,'灯塔','#cf3427',-7)+P.card(126,74,2,'熊猫','#cf3427',-2)+P.card(194,74,3,'火车','#cf3427',3)+P.card(262,80,4,'蜡烛','#cf3427',8)+`<g transform="translate(160 26) rotate(-6)"><rect x="-34" y="-14" width="68" height="28" rx="7" fill="#fff" stroke="#c22f22" stroke-width="3"/>${P.txt(0,6,'绝 密','#c22f22',16)}</g>`)},
+  {t:'加密：按密码写三条线索',d:'轮到你加密时，你会拿到一个三位密码，比如 3·1·4。按顺序给 3 号、1 号、4 号密词各写一条线索。线索里不能有密词的字，也不能有数字。加密的人每轮在队里轮换。',
+   pic:P.svg('#a82e22',`<circle cx="60" cy="70" r="95" fill="#c13a2c"/>`+P.face('R',0,4,34,1.2)+P.dial(180,26,3)+P.dial(220,26,1)+P.dial(260,26,4)+P.slip(220,68,'春运回家',-2,128)+P.slip(220,100,'海边站岗',1,128)+P.slip(220,132,'生日许愿',-1,128))},
+  {t:'解密：队友猜编号',d:'队友看着四个密词，判断每条线索说的是几号。人多时大家一起商量，由一位队友拍板。全对就过关；猜错的话，本队记 1 次「失误」（黑色方块）。',
+   pic:P.svg('#f3e2d6',P.face('R',1,6,36,1.2)+`<path d="M150 22h150a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H170l-18 14 4-14h-6a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10z" fill="#fff" stroke="#191a20" stroke-opacity=".55" stroke-width="1.200"/>`+P.txt(225,45,'春运回家…')+P.txt(225,64,'是 3 号火车！','#a3241a')+P.dial(186,118,3)+P.dial(226,118,1)+P.dial(266,118,4)+P.mark(298,96,1))},
+  {t:'拦截：对手偷听',d:'对手看不到你们的密词，只能翻以往的线索，一边商量一边猜。讨论全桌都听得到，可以借机演戏。猜中了，对手拿 1 个白色「截」标记。第 1 轮默认不拦截。',
+   pic:P.svg('#23479a',`<circle cx="270" cy="60" r="110" fill="#2d58b3"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".3"><path d="M132 40a40 40 0 0 1 56 0M118 26a60 60 0 0 1 84 0"/></g>`+P.face('B',0,-4,40,1.15)+P.face('B',1,210,40,1.15)+P.slip(160,66,'生日许愿',-3,112)+`<circle cx="118" cy="104" r="15" fill="#fff" stroke="#191a20" stroke-opacity=".55" stroke-width="1.200"/>`+P.txt(118,110,'4 ?')+`<circle cx="202" cy="104" r="15" fill="#fff" stroke="#191a20" stroke-opacity=".55" stroke-width="1.200"/>`+P.txt(202,110,'2 ?'))},
+  {t:'胜负：两个标记定输赢',d:'先拿到 2 次「截获」（金色圆牌）的队获胜；先犯 2 次「失误」（黑色方块）的队落败。两样分开记，不用凑满四个。同一轮双方都达成，或者打满轮数，就比较「截获 − 失误」。',
+   pic:P.svg('#171925',`<rect x="160" width="160" height="150" fill="url(#gHat)"/>`+P.tok(56,62,0)+P.tok(106,62,0)+P.txt(81,122,'截两次 · 获胜','#e6c47a',16)+P.tok(214,62,1)+P.tok(264,62,1)+P.txt(239,122,'失误两次 · 落败','#fff',16))},
+  {t:'心得：别说字面意思',d:'好线索不描述密词，只让队友在四个词里排除出来。同一个词每次换个方向，别让一列线索拼出答案。看到对手猜错了，可以顺着他们的误会下套。',
+   pic:P.svg('#efe3c4',P.card(52,76,1,'灯塔','#cf3427',-5)+P.slip(188,48,'发光的塔',0,124)+P.mark(276,48,0)+P.txt(188,84,'太直白，一轮就暴露','#a3241a',14)+P.slip(188,112,'海边站岗',0,124)+P.mark(276,112,1)+P.txt(188,146,'转个弯，队友能排除','#11804a',14))},
+  {t:'多人房间：每人一部手机',d:'主页点「多人房间」。开房间的人是房主，把 4 位房间号告诉朋友，朋友输入房间号就能入座。可以开 4、6、8 人场，空位由 AI 补上。讨论全桌可见，解密时只说编号，别说出密词。房主的设备负责运行 AI，对局中要保持页面打开。',
+   pic:P.svg('#171925',`<g transform="translate(160 28)"><rect x="-82" y="-20" width="164" height="40" rx="12" fill="url(#gDial)" stroke="#ffcf33" stroke-width="3"/><text x="-44" y="5.5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">房间号</text><text x="32" y="11" text-anchor="middle" ${DF} font-size="30" letter-spacing="4" fill="#ffcf33">4827</text></g>`
+     +[[56,'R',0],[160,'B',0],[264,'R',2]].map(([x,T,i])=>`<g transform="translate(${x} 104)"><rect x="-33" y="-44" width="66" height="110" rx="12" fill="#0c0d12" stroke="#fff" stroke-width="3"/><rect x="-27" y="-36" width="54" height="96" rx="6" fill="${T==='R'?'url(#gCardR)':'url(#gCardB)'}"/><g transform="translate(-27 -30) scale(.54)">${agent(LOOK[T][i])}</g></g>`).join(''))}];
+
+/* ---------- 渲染 ---------- */
+let tutIdx=0,toastT=0;
+const toast=m=>{const t=$('#toast');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>{t.textContent=''},2800)};
+const tokens=(T,pop)=>[['w','截'],['k','误']].map(([k,ch])=>`<span class="tg ${k}">`+[0,1].map(i=>{const n=S.tok[T][k==='w'?'w':'b'];
+  return `<i class="tk ${k}${i<n?' on':''}${pop===k&&i===n-1?' pop':''}">${ch}</i>`}).join('')+'</span>').join('');
+function hudHTML(){
+  const c=S.cur,rv=S.stage==='play'&&S.step==='reveal'&&c,T=S.turn,M=me();
+  const pop=t=>rv?(t===T&&!c.okDec?'k':t===OPP[T]&&c.okInt?'w':''):'';
+  const side=t=>`<button type="button" class="hs ${t}" data-sheet="board-${t}" aria-label="${TN[t]}档案：截获 ${S.tok[t].w} 次，失误 ${S.tok[t].b} 次"><b>${TN[t]}${M&&M.T===t&&S.mp?'<u>你</u>':''}${ic('chev')}</b><span class="tks">${tokens(t,pop(t))}</span></button>`;
+  const mid=S.stage==='play'?`<b>第 ${S.round} 轮</b><span>共 ${S.opts.max} 轮</span>`:S.stage==='over'?`<b>终局</b><span>${S.round} 轮</span>`:S.stage==='lobby'?`<b>候场</b><span>${S.seats.R.length*2} 人场</span>`:`<b>备战</b><span>共 ${S.opts.max} 轮</span>`;
+  return side('R')+`<div class="hm">${mid}</div>`+side('B');
+}
+function picker(arr,kind){
+  return S.cur.clues.map((c,i)=>`<div class="pk"><i>${i+1}</i><div class="clue">${esc(c)}</div><div class="nums" role="group" aria-label="第${i+1}条线索的编号">${[1,2,3,4].map(n=>`<button type="button" class="nb${arr[i]===n?' on':''}" data-pick="${kind}" data-i="${i}" data-n="${n}" aria-pressed="${arr[i]===n}">${n}</button>`).join('')}</div></div>`).join('');
+}
+function histGrid(T,words,code){
+  return `<div class="hg ${T}">${[0,1,2,3].map(k=>{const h=S.hist[T][k];
+    return `<div${code?` class="${code.includes(k+1)?'hit':'dim'}"`:''}><h4><b>${k+1}</b>${words?`<span>${esc(S.words[T][k])}</span>`:'<i>?</i>'}</h4>${h.length?`<ul>${h.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:'<p>暂无</p>'}</div>`}).join('')}</div>`;
+}
+const dials=(c,s)=>`<div class="code" aria-label="${c.join(' ')}">${c.map(n=>`<span class="dial${s?' s':''}">${n}</span>`).join('')}</div>`;
+const slips=(cl,row)=>`<div class="slips${row?' row':''}">${cl.map((x,i)=>`<div class="slip"><i>${i+1}</i><span>${esc(x)}</span></div>`).join('')}</div>`;
+const errBox=()=>S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:'';
+const dots='<span class="dots"><i></i><i></i><i></i></span>';
+/* 房间里：房主不在线时提醒大家 */
+function sysNote(){
+  if(!S.mp||isHost()||!R)return'';
+  return Date.now()-R.t0>6000&&online(S.mp.host)===false?'<div class="err" role="status">房主暂时不在线，对局会停在这里，等房主回到页面。</div>':'';
+}
+function talkHTML(list,pre){
+  const M=me();
+  return (list||[]).map((m,i)=>{const mine=!!M&&!m.ai&&m.team===M.T&&m.i===M.i,alt=mine||(!!m.alt&&!(M&&M.T===m.team));
+    return `<div class="msg ${m.team}${alt?' alt':''}">${avatar(m.team,m.i??seatIdx(m.team,m.who))}<div class="bub"><b>${esc(m.who)}${mine?'（你）':''}</b><p id="${pre}-${i}">${esc(m.text)||'…'}</p></div></div>`}).join('');
+}
+
+function homeHTML(){
+  const ok=sampleState==='ok';
+  return `<div class="homev"><div class="hero">${HERO}</div><div class="hbody">
+  <h1>截码对决</h1><p>两队各守四个密词。写线索，猜密码，截情报。可以一个人对战 AI，也可以开房间和朋友一起玩。</p>
+  <div class="duo2"><button type="button" class="btn pri big" data-act="start" ${ok?'':'disabled'}>${ic('play')}单人开局</button><button type="button" class="btn B big" data-sheet="mp">${ic('group')}多人房间</button></div>
+  <div class="trio"><button type="button" class="btn" data-sheet="tutorial">${ic('book')}游戏教程</button><button type="button" class="btn" data-sheet="settings">${ic('gear')}对局设置</button><button type="button" class="btn" data-act="watch" ${ok?'':'disabled'}>${ic('eye')}看 AI 对战</button></div>
+  ${S.err?errBox():`<p class="note">${ok?'队友和对手里的 AI 由 Claude 扮演，第一次调用时会请你授权。':sampleState==='wait'?'正在连接 AI…':'这里连不上 AI，没法开局。请在 Claude 里打开这个页面。'}</p>`}
+  </div></div>`;
+}
+
+/* 候场：房间号、人数、两队座位 */
+function lobbyView(M,host){
+  const n=S.seats.R.length,code=S.mp.code,hc=['R','B'].reduce((a,T)=>a+S.seats[T].filter(s=>!s.ai).length,0);
+  const seat=(T,i)=>{const s=S.seats[T][i],mine=isMe(s),boss=!s.ai&&s.uid===S.mp.host,off=!s.ai&&!mine&&online(s.uid)===false;
+    return `<button type="button" class="seat ${T}${mine?' me':''}${s.ai?' ai':''}" data-act="sit" data-t="${T}" data-i="${i}" ${s.ai||(host&&!mine)?'':'disabled'}>${avatar(T,i)}<span><b>${esc(s.n)}</b><small>${s.ai?'AI · 点这里坐下':(mine?'你':'玩家')+(boss?' · 房主':'')+(off?' · 离线':'')}</small></span></button>`};
+  const col=T=>`<div class="tcol ${T}"><h3>${TN[T]}</h3>${S.seats[T].map((_,i)=>seat(T,i)).join('')}</div>`;
+  return{team:'N',av:M?[M.T,M.i]:['R',0],title:`房间 ${esc(code)}`,sub:`${hc} 位玩家，其余 ${n*2-hc} 个座位由 AI 补上`,
+    pane:`<div class="rcode"><span>房间号</span><b>${esc(code)}</b><button type="button" class="btn sm" data-act="copy-code">${ic('copy')}复制</button><claude-share hidden><button type="button" class="btn sm pri">${ic('share')}邀请</button></claude-share></div>
+      ${host?`<div class="seg" role="group" aria-label="人数">${[4,6,8].map(k=>`<button type="button" class="${n*2===k?'on':''}" data-act="size" data-n="${k}" aria-pressed="${n*2===k}">${k} 人场</button>`).join('')}</div>`:''}
+      <div class="tables">${col('R')}${col('B')}</div>
+      <p class="hint">${host?'朋友打开这个页面，点「多人房间」输入房间号就能进来。点玩家可以请他离座。':M?'点 AI 的座位可以换座。等房主开始。':'点一个 AI 的座位坐下；不坐也可以旁观。'}</p>${errBox()}${sysNote()}`,
+    bar:host?`<button type="button" class="btn nar" data-sheet="settings" aria-label="对局设置">${ic('gear')}</button><button type="button" class="btn pri" data-act="mp-start">${ic('play')}开始游戏</button>`
+      :`<button type="button" class="btn nar" data-act="leave">离开</button><button type="button" class="btn" disabled>等房主开始</button>`};
+}
+
+/* 每个画面：横幅（谁在做什么）+ 内容区 + 底部按钮。同一步，不同座位看到的不一样 */
+function view(){
+  const M=me(),host=isHost(),mp=!!S.mp,wait=pend();
+  if(S.stage==='lobby')return lobbyView(M,host);
+  if(S.stage==='deal'){
+    if(!M)return{team:'N',av:['R',0],title:'密词已经发到两队手里',sub:'你在旁观，看不到任何一队的密词',pane:`<div class="think"><p>等房主开始第 1 轮</p>${dots}</div>${sysNote()}`,bar:''};
+    const T=M.T,mates=S.seats[T].filter((_,i)=>i!==M.i).map(s=>s.n).join('、');
+    return{team:T,av:[T,M.i],title:'你们队的密词',sub:`只有你和 ${esc(mates)} 看得到`,
+      pane:`<div class="deal ${T}">${S.words[T].map((w,i)=>`<div class="dcard"><span>${i+1}</span><b>${esc(w)}</b></div>`).join('')}<div class="seal">绝密</div></div><p class="hint">整局不变。写线索和猜密码都靠这四个词。</p>${sysNote()}`,
+      bar:mp?(host?`<button type="button" class="btn pri" data-act="dealt">${ic('play')}开始第 1 轮</button>`:`<button type="button" class="btn" disabled>等房主开始第 1 轮</button>`)
+        :`<button type="button" class="btn" data-act="reroll">${ic('dice')}换一组</button><button type="button" class="btn pri" data-act="dealt">${ic('play')}就用这组</button>`};
+  }
+  if(S.stage==='over'){const w=S.win,W=w.w,draw=W==='draw';
+    const kws=T=>`<div class="kwrow ${T}">${S.words[T].map((x,i)=>`<div class="kw"><small>${i+1}</small>${esc(x)}</div>`).join('')}</div>`;
+    return{team:draw?'N':W,av:[draw?'R':W,0],title:'对局结束',sub:`共 ${S.round} 轮 · 密词全部揭晓`,
+      pane:`<div class="fin win"><div class="row">${draw?avatar('R',0)+CUP+avatar('B',0):avatar(W,0)+CUP+avatar(W,1)}</div><h2>${draw?'平局':TN[W]+'获胜'}</h2><p>${esc(w.why)}${M&&!draw&&mp?(M.T===W?'。你们赢了。':'。这局你们输了。'):''}</p></div><p class="lab">红队密词</p>${kws('R')}<p class="lab">蓝队密词</p>${kws('B')}`,
+      bar:mp?`<button type="button" class="btn nar" data-act="copy">${ic('copy')}记录</button>${host?`<button type="button" class="btn pri" data-act="again">${ic('redo')}回房间再来一局</button>`:`<button type="button" class="btn" disabled>等房主决定</button>`}`
+        :`<button type="button" class="btn nar" data-act="setup">${ic('home')}主页</button><button type="button" class="btn nar" data-act="copy">${ic('copy')}记录</button><button type="button" class="btn pri" data-act="again">${ic('redo')}再来一局</button>`}}
+  const T=S.turn,O=OPP[T],c=S.cur,ei=encI(T),e=encOf(T),task=aiTask();
+  const st=task?(host&&sampleState==='wait'?'正在连接 AI…':S.err?'出了点问题':(S.st||'思考中…')):'';
+  const fix=S.err&&host&&task?`<button type="button" class="btn pri" data-act="retry">${ic('redo')}重试</button>${task.guess?`<button type="button" class="btn" data-act="guess">${ic('dice')}让它随便猜</button>`:''}`:'';
+  if(S.step==='encrypt'){
+    if(M&&M.T===T&&M.i===ei){const d=loc().draft;
+      return{team:T,av:[T,ei],title:'轮到你加密',sub:'按密码顺序，给三个密词各写一条线索',
+        pane:`${histGrid(T,true,c.code)}
+          <div class="coderow"><span>本次密码</span>${dials(c.code)}<span>线索会公开</span></div>
+          ${c.code.map((k,i)=>`<label class="clu"><span class="ctag ${T}"><b>${k}</b>${esc(S.words[T][k-1])}</span><input id="clue-${i}" data-clue="${i}" value="${esc(d[i])}" maxlength="20" autocomplete="off" placeholder="第 ${i+1} 条线索"></label>`).join('')}${sysNote()}`,
+        bar:`<button type="button" class="btn pri" data-act="encrypt" ${wait?'disabled':''}>${ic('send')}${wait?'已发出，等同步…':'发给队友'}</button>`}}
+    const mine=!!M&&M.T===T;
+    return{team:T,av:[T,ei],title:`${esc(e.n)} 正在写线索`,sub:e.ai?esc(st):`${TN[T]}这一轮的加密者`,
+      pane:`${mine?`<p class="lab">本队密词和以往线索</p>${histGrid(T,true)}`:S.hist[T].some(h=>h.length)?`<p class="lab">${TN[T]}以往线索<i>趁现在琢磨一下</i></p>${histGrid(T,watching())}`:''}
+        <div class="think"><div class="orb">${avatar(T,ei)}</div><p>${e.ai?esc(st):`等 ${esc(e.n)} 写完三条线索`}</p>${dots}</div>${errBox()}${sysNote()}`,bar:fix};
+  }
+  if(S.step==='decode'||S.step==='intercept'){
+    const step=S.step,own=step==='decode',g=group(step),GT=g.team,key=tkey(step),talk=c[key]||[];
+    if(M&&M.T===GT&&g.idx.includes(M.i)){
+      const boss=g.human&&M.i===g.i,pk=loc().pick,full=pk.every(Boolean),sg=talkBusy()?null:suggest(step),many=g.idx.length>1;
+      return{team:GT,av:[GT,M.i],title:boss?(own?'轮到你解密':`拦截${TN[T]}的密码`):(own?'和队友一起解密':`一起拦截${TN[T]}`),
+        sub:boss?(own?`${esc(e.n)} 的三条线索，各是几号密词？`:`对照${TN[T]}以往的线索，猜这三条各是几号`):`这次由 ${esc(g.seat.n)} 拍板，你可以把想法发到讨论里`,
+        pane:`${own&&!many?'<p class="lab">本队密词和以往线索</p>':''}${histGrid(T,own)}${own&&!many?`<p class="lab">${esc(e.n)} 这次的线索</p>`:''}${picker(pk,own?'pd':'pi')}${many?chatBar(step,g,M):''}${sysNote()}`,
+        bar:boss?`${sg&&sg.code.join()!==pk.join()?`<button type="button" class="btn" data-act="adopt">听 ${esc(sg.who)} 的 ${sg.code.join('·')}</button>`:''}<button type="button" class="btn pri" data-act="${step}" ${full&&!wait?'':'disabled'}>${ic(own?'check':'lock')}${own?'提交解密':'锁定拦截'}</button>`
+          :`<button type="button" class="btn pri" data-act="propose" ${full&&!wait?'':'disabled'}>${ic('send')}把我的选择发到讨论里</button>`};
+    }
+    const encMe=!!M&&M.T===T&&M.i===ei,showW=watching()||(!!M&&M.T===T),feed=talk.length>0||!own||g.human;
+    return{team:GT,av:[GT,g.i],title:task?esc(task.who):`${TN[GT]}正在${own?'解密':'商量拦截'}`,sub:task?esc(st):`由 ${esc(g.seat.n)} 拍板${encMe?'。你是加密者，不能提示':''}`,
+      pane:`<p class="lab">${TN[T]}这次的线索${encMe?`<i>密码是 ${c.code.join('·')}，别说出来</i>`:''}</p>${slips(c.clues,feed)}
+        ${feed?`<p class="lab">${TN[T]}以往线索${showW?'':'<i>对手只能看到这些</i>'}</p>${histGrid(T,showW)}<div class="feed live">${talkHTML(talk,key)||`<div class="think">${dots}</div>`}</div>`
+          :`<div class="think"><div class="orb">${avatar(GT,g.i)}</div><p>${esc(st||`等 ${g.seat.n} 判断`)}</p>${dots}</div>`}${errBox()}${sysNote()}`,
+      bar:fix};
+  }
+  if(S.step==='reveal'){
+    const lastB=T==='B',over=(S.opts.end==='now'&&ended())||(lastB&&(ended()||S.round>=S.opts.max)),see=canSee(T),g=group('decode'),nd=(c.dtalk||[]).length,nt=(c.talk||[]).length;
+    return{team:T,av:[T,ei],title:`${TN[T]}的密码揭晓`,sub:`加密 ${tag(e)} · 解密 ${tag(g.seat)}`,
+      pane:`<div class="rv">${c.clues.map((x,i)=>`<div class="slip"><span class="dial s">${c.code[i]}</span><span>${esc(x)}</span>${see?`<em>${esc(S.words[T][c.code[i]-1])}</em>`:''}</div>`).join('')}</div>
+        <div class="duo"><div class="rc ${c.okDec?'ok':'bad'}"><h3 class="${T}">${TN[T]}解密</h3>${dials(c.dec,1)}<span class="stamp ${c.okDec?'ok':'bad'}">${ic(c.okDec?'check':'x')}${c.okDec?'成功':'失败'}</span><small>${c.okDec?'队友读懂了':`${TN[T]}记 1 次失误`}</small></div>
+        <div class="rc ${c.int?(c.okInt?'ok':'bad'):''}"><h3 class="${O}">${TN[O]}拦截</h3>${c.int?`${dials(c.int,1)}<span class="stamp ${c.okInt?'ok':'bad'}">${ic(c.okInt?'check':'x')}${c.okInt?'成功':'失败'}</span><small>${c.okInt?`${TN[O]}记 1 次截获`:'没猜中'}</small>`:`<span class="stamp mid">免拦截</span><small>本次不拦截</small>`}</div></div>
+        <div class="links">${nd+nt?`<button type="button" class="btn sm" data-sheet="talk">${ic('chat')}${nd?'听这次的讨论':`听${TN[O]}怎么商量`}</button>`:''}${c.note&&see?`<button type="button" class="btn sm" data-sheet="note">${ic('bulb')}看出题思路</button>`:''}</div>${sysNote()}`,
+      bar:M||!mp?`<button type="button" class="btn pri" data-act="next" ${wait?'disabled':''}>${over?'查看结局':lastB?`进入第 ${S.round+1} 轮`:'轮到蓝队传讯'}${ic('next')}</button>`:`<button type="button" class="btn" disabled>等玩家继续</button>`}}
+  return{team:'N',av:['R',0],title:'',sub:'',pane:''};
+}
+let lastKey='',lastHTML='',lastHud='';
+function render(){
+  const app=$('#app'),st=$('#stage');let html;
+  if(S.stage==='setup'){app.className='home';html=homeHTML()}
+  else{const v=view(),h=hudHTML();app.className='play';if(h!==lastHud){$('#hud').innerHTML=h;lastHud=h}
+    html=`<div class="band ${v.team}">${avatar(v.av[0],v.av[1])}<div class="bt" aria-live="polite"><h2>${v.title}</h2><p>${v.sub}</p></div><button type="button" class="ib" data-sheet="tutorial" aria-label="游戏教程">${ic('help')}</button><button type="button" class="ib" data-sheet="menu" aria-label="菜单">${ic('menu')}</button></div><div class="pane">${v.pane}</div>${v.bar?`<div class="bar">${v.bar}</div>`:''}`}
+  const key=[S.gid,S.stage,S.step,S.turn,S.round,S.stage==='play'&&!!aiTask()].join(),ae=document.activeElement;
+  /* 正在输入框里打字、画面又没换步骤时，先不重画，免得打断输入法 */
+  const typing=key===lastKey&&ae&&ae.tagName==='INPUT'&&st.contains(ae);
+  if(html!==lastHTML&&!typing){
+    const sc=key===lastKey?($('.pane')||{}).scrollTop:0;
+    st.innerHTML=html;lastHTML=html;
+    if(sc){const p=$('.pane');if(p)p.scrollTop=sc}
+  }
+  st.classList.toggle('in',key!==lastKey);lastKey=key;
+  chatSync();stick();
+}
+function stick(){document.querySelectorAll('.feed:not(.static)').forEach(f=>{f.scrollTop=f.scrollHeight})}
+
+/* 商量：主画面一条预览，点开是底部抽屉，上方的历史线索仍然看得见 */
+function chatBar(step,g,M){
+  const chat=S.cur[tkey(step)]||[],last=chat[chat.length-1],mates=g.idx.filter(i=>i!==M.i);
+  return `<button type="button" class="chatbar" data-sheet="chat">${avatar(g.team,mates[0])}<span><b>和 ${esc(mates.map(i=>S.seats[g.team][i].n).join('、'))} 商量</b><small id="chatpv">${last?esc(last.who.replace('（AI）',''))+'：'+(esc(last.text)||'…'):step==='decode'?'对手也听得到：只说编号，别说出密词。':'对手也听得到，可以演戏。不商量也行，直接选。'}</small></span>${ic('chat')}</button>`;
+}
+function chatSync(){
+  const f=$('#chat-feed');if(!f||S.stage!=='play'||(S.step!=='decode'&&S.step!=='intercept'))return;
+  const step=S.step,g=group(step),key=tkey(step),chat=S.cur[key]||[],tb=talkBusy(),ai=g.ais.length?S.seats[g.team][g.ais[0]]:null,last=chat[chat.length-1],M=me();
+  const sig=chat.length+'|'+tb+'|'+(last?last.text.length:0);
+  if(f.dataset.n!==sig){f.dataset.n=sig;
+    f.innerHTML=chat.length?talkHTML(chat,key):ai?`<button type="button" class="btn sm" data-act="ask-mate" ${tb?'disabled':''}>${ic('bulb')}请 ${esc(ai.n)} 先分析</button>`:'<p class="hint">还没人说话。先说说你的想法。</p>'}
+  const sg=tb?null:suggest(step),boss=!!M&&g.human&&M.T===g.team&&M.i===g.i;
+  $('#chat-acts').innerHTML=(sg&&boss?`<button type="button" class="btn sm pri" data-act="adopt">${ic('check')}听 ${esc(sg.who)} 的 ${sg.code.join('·')}</button>`:'')
+    +(ai&&chat.length&&g.hs.length>1?`<button type="button" class="btn sm" data-act="ask-mate" ${tb?'disabled':''}>${ic('bulb')}请 ${esc(ai.n)} 说说</button>`:'');
+  const b=$('#sheet [data-act=chat]');if(b)b.disabled=tb&&g.hs.length===1;
+}
+
+/* ---------- 弹层：菜单、教程、设置、多人、档案、讨论、思路 ---------- */
+function boardBody(T){
+  const show=canSee(T),play=S.stage==='play',host=!!S.mp&&isHost(),g=play&&(S.step==='decode'||S.step==='intercept')?group(S.step):null;
+  return `<div class="crew">${S.seats[T].map((s,i)=>`<span>${avatar(T,i)}${tag(s)}${play&&i===encI(T)?'<em>本轮加密</em>':''}${g&&g.team===T&&g.i===i?'<em>拍板</em>':''}${host&&play&&!s.ai&&!isMe(s)?`<button type="button" class="btn sm" data-act="kick" data-t="${T}" data-i="${i}">换成 AI</button>`:''}</span>`).join('')}</div>
+  <div class="cols ${T}">${[0,1,2,3].map(k=>{const h=S.hist[T][k];return `<div><div class="kw"><small>${k+1}</small>${show&&S.words[T][k]?esc(S.words[T][k]):'？'}</div>${h.length?`<ol>${h.map(x=>`<li><i>第 ${x.r} 轮</i>${esc(x.t)}</li>`).join('')}</ol>`:'<p class="none">暂无线索</p>'}</div>`}).join('')}</div>
+  ${show?'':'<p class="note">对手的密词要到终局才揭晓。</p>'}`;
+}
+function settingsBody(){
+  const mp=!!S.mp,host=isHost(),lock=!host||(S.stage!=='setup'&&S.stage!=='lobby')?'disabled':'';
+  const lab=(T,i)=>T==='R'?(i?'AI 队友':'你的代号'):'AI 对手';
+  const nm=T=>S.seats[T].map((s,i)=>`<label class="fld">${lab(T,i)}<input id="n-${T}-${i}" data-seat="${T}-${i}" value="${esc(s.n)}" maxlength="8" autocomplete="off"></label>`).join('');
+  const sel=(id,k,opts)=>`<select id="${id}" data-opt="${k}" ${k==='ai'?(host?'':'disabled'):lock}>${opts.map(([v,t])=>`<option value="${v}" ${String(S.opts[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+  return `${mp&&!host?'<p class="note">房间里的设置由房主决定。</p>':''}<p class="sec">AI 思考深度</p>${sel('o-ai','ai',[['high','高：先研究密词，层层模拟（最慢，最会玩）'],['deep','深思：多套方案加模拟试猜'],['quick','快速：一次出答案']])}
+  ${mp?'':`<p class="sec">人数${lock?'（对局中不能改）':''}</p>${sel('o-size','size',[[4,'4 人：每队 2 人'],[6,'6 人：每队 3 人'],[8,'8 人：每队 4 人']])}
+  <p class="sec">代号</p><div class="duo2">${nm('R')}${nm('B')}</div>`}
+  <p class="sec">规则${lock&&host?'（对局中不能改）':''}</p>
+  <label class="fld">第 1 轮拦截${sel('o-first','first',[['both','双方第 1 轮都不拦截（推荐）'],['red','只有红队首次传讯不拦截'],['none','从第 1 轮就可以拦截']])}</label>
+  <label class="fld">胜负判定时机${sel('o-end','end',[['round','每轮两队都传讯后再判定（推荐）'],['now','每次结算后立刻判定']])}</label>
+  <label class="fld">最多轮数${sel('o-max','max',[[6,'6 轮'],[8,'8 轮'],[10,'10 轮']])}</label>`;
+}
+function sheetContent(){
+  const row=(attr,cls,icon,t,d)=>`<button type="button" class="mrow" ${attr}><span class="${cls}">${ic(icon)}</span><span>${t}${d?`<small>${d}</small>`:''}</span></button>`;
+  const mp=!!S.mp;
+  if(sheet==='menu')return['菜单',row('data-sheet="tutorial"','G','book','游戏教程','规则、多人玩法和出题心得')+row('data-sheet="board-R"','R','file','红队档案','成员、密词和以往线索')+row('data-sheet="board-B"','B','file','蓝队档案','成员和以往线索')
+    +row('data-sheet="settings"','','gear','对局设置',mp?'AI 思考深度、规则':'AI 思考深度、人数、代号、规则')+row('data-act="copy"','','copy','复制对局记录','可以贴给别的 AI 复盘')
+    +`<claude-share hidden>${row('','','share','分享这个游戏')}</claude-share><claude-comment hidden>${row('','','chat','留言反馈','想改哪里，直接留言')}</claude-comment>`
+    +row('data-act="reset"','R','home',armReset?`再点一次确认：${mp?(isHost()?'解散房间':'离开房间'):'放弃这局'}`:mp?(isHost()?'解散房间':'离开房间'):'回到主页',armReset?'':mp?(isHost()?'所有人都会回到主页':'座位交给 AI'):'放弃当前对局')];
+  if(sheet==='tutorial')return['游戏教程',`<div class="tut" id="tut">${TUT.map(p=>`<article><div class="pic">${p.pic}</div><h3>${p.t}</h3><p>${p.d}</p></article>`).join('')}</div>
+    <div class="tnav"><button type="button" class="btn sm" data-tut="-1">上一页</button><span class="pips" id="pips">${TUT.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><button type="button" class="btn sm pri" data-tut="1" id="tnext">下一页</button></div>`];
+  if(sheet==='settings')return['对局设置',settingsBody()];
+  if(sheet==='mp')return['多人房间',`<label class="fld">你的代号<input id="mp-name" value="${esc(myName())}" maxlength="8" autocomplete="off" placeholder="比如 老王"></label>
+    <p class="sec">开一个新房间</p><div class="seg" role="group" aria-label="人数">${[4,6,8].map(k=>`<button type="button" class="${mpSize===k?'on':''}" data-act="mp-size" data-n="${k}" aria-pressed="${mpSize===k}">${k} 人场</button>`).join('')}</div>
+    <button type="button" class="btn pri" data-act="mk-room">${ic('play')}创建房间，我当房主</button>
+    <p class="sec">加入朋友的房间</p><div class="chatin"><input id="mp-code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 位房间号" aria-label="房间号"><button type="button" class="btn B" data-act="join-room">加入</button></div>
+    <p class="note">${net==='wait'?'正在连接房间服务…':net==='none'?'这里用不了多人房间：需要登录 Claude，并在 Claude 里打开这个页面。':'每人用自己的手机。空位由 AI 补上；房主的设备负责运行 AI，对局中请保持页面打开。'}</p>`];
+  if(sheet==='board-R'||sheet==='board-B'){const T=sheet.slice(-1);return[`${TN[T]}档案`,boardBody(T)]}
+  const c=S.cur||{};
+  if(sheet==='chat'){const M=me();if(!M||S.stage!=='play'||(S.step!=='decode'&&S.step!=='intercept'))return['',''];
+    const g=group(S.step),mates=g.idx.filter(i=>i!==M.i).map(i=>S.seats[g.team][i].n).join('、');
+    return[`和 ${esc(mates)} 商量`,`${histGrid(S.turn,S.step==='decode')}${slips(c.clues,1)}<div class="feed" id="chat-feed"></div><div class="links" id="chat-acts"></div>
+    <div class="chatin"><input id="chat-in" value="${esc(loc().chat)}" maxlength="200" autocomplete="off" placeholder="${S.step==='decode'?'只说编号，别说出密词':'说说你的想法，对手也听得到'}" aria-label="发到讨论里的话"><button type="button" class="btn sq ${g.team}" data-act="chat" aria-label="发送">${ic('send')}</button></div>`]}
+  if(sheet==='talk'){const d=c.dtalk||[],t=c.talk||[],T=S.turn;
+    return[d.length?'这次的讨论':`${TN[OPP[T]]}的讨论`,(d.length?`<p class="sec">${TN[T]}解密时</p><div class="feed static">${talkHTML(d,'rd')}</div>`:'')+(t.length?`${d.length?`<p class="sec">${TN[OPP[T]]}拦截时</p>`:''}<div class="feed static">${talkHTML(t,'rt')}</div>`:'')]}
+  if(sheet==='note')return['出题思路',String(c.note||'').split(/｜/).map(x=>`<p class="notep">${esc(x)}</p>`).join('')];
+  return['',''];
+}
+function renderSheet(){
+  const el=$('#sheet');if(!sheet){el.hidden=true;el.innerHTML='';return}
+  const[title,body]=sheetContent();
+  if(!title){sheet=null;el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;el.className=sheet==='chat'?'clear':'';el.innerHTML=`<div class="scrim" data-close></div><section class="panel${sheet==='chat'?' drawer':''}" role="dialog" aria-modal="true" aria-label="${title}"><header><h2>${title}</h2><button type="button" class="ib dark" data-close aria-label="关闭">${ic('x')}</button></header><div class="sbody">${body}</div></section>`;
+  el.querySelector('header button').focus();chatSync();stick();
+  const tut=$('#tut');if(tut){tutIdx=0;tut.addEventListener('scroll',()=>{const i=Math.round(tut.scrollLeft/(tut.clientWidth+16));if(i!==tutIdx)tutPip(i)},{passive:true})}
+}
+function tutPip(i){tutIdx=i;[...$('#pips').children].forEach((d,j)=>d.classList.toggle('on',j===i));$('#tnext').textContent=i===TUT.length-1?'知道了':'下一页'}
+function tutGo(d){const tut=$('#tut');if(!tut)return;const i=tutIdx+d;if(i>=TUT.length){sheet=null;return renderSheet()}if(i<0)return;
+  tutPip(i);tut.scrollTo({left:i*(tut.clientWidth+16),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function openSheet(n){sheet=n;armReset=false;renderSheet()}
+const readName=()=>{let n=($('#mp-name')?.value||myName()).trim().slice(0,8);if(!n)n='特工'+String(Math.floor(Math.random()*90)+10);try{localStorage.setItem(NAME,n)}catch(e){}return n};
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',async ev=>{
+  if(ev.target.closest('[data-close]')){sheet=null;armReset=false;return renderSheet()}
+  const b=ev.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.sheet)return openSheet(b.dataset.sheet);
+  if(b.dataset.tut)return tutGo(+b.dataset.tut);
+  if(b.dataset.pick){const arr=loc().pick,i=+b.dataset.i,n=+b.dataset.n;
+    arr.forEach((v,j)=>{if(v===n&&j!==i)arr[j]=0});arr[i]=arr[i]===n?0:n;saveLoc();return render()}
+  const a=b.dataset.act;if(!a)return;const host=isHost(),mp=!!S.mp,p=()=>{const x=loc().pick;return x.every(Boolean)?x.slice():null};
+  if(a==='start'||a==='watch'){if(mp)return;S.seats.R[0].ai=a==='watch';return startGame()}
+  if(a==='reroll'){if(mp)return;S.words.R=pick4(S.words.B.concat(S.words.R),S.words.B[0].length);save();return render()}
+  if(a==='dealt'){if(host)beginPlay();return}
+  if(a==='encrypt'){const cl=checkClues(loc().draft,S.turn);if(!Array.isArray(cl)){$('#clue-'+cl.i)?.focus();return toast(cl.m)}return act({t:'encrypt',clues:cl})}
+  if(a==='decode'||a==='intercept'){if(p())act({t:'guess',code:p()});return}
+  if(a==='propose'){if(p()){act({t:'say',text:'提议：'+p().join(',')});toast('已发到讨论里')}return}
+  if(a==='next'){if(!mp)return next();return act({t:'next'})}
+  if(a==='chat'){const el=$('#chat-in'),v=(el?.value||'').trim();if(!v)return;loc().chat='';saveLoc();el.value='';return act({t:'say',text:v,pick:p()})}
+  if(a==='ask-mate')return act({t:'ask',pick:p()});
+  if(a==='adopt'){const g=suggest(S.step);if(g){loc().pick=g.code.slice();saveLoc();if(sheet==='chat'){sheet=null;renderSheet()}render();toast('已按提议填好，确认后提交')}return}
+  if(a==='retry'){if(host){S.err=null;runAI()}return}
+  if(a==='guess'){const t=aiTask();if(host&&t?.guess&&!busy)t.guess();return}
+  if(a==='again'){if(!host)return;if(mp)return toLobby();S=fresh(S.seats,S.opts);return startGame()}
+  if(a==='setup'){if(mp)return;S=fresh(S.seats,S.opts);save();return render()}
+  if(a==='copy'||a==='copy-code'){try{await navigator.clipboard.writeText(a==='copy'?logText():`来玩截码对决：打开页面点「多人房间」，房间号 ${S.mp.code}`);toast(a==='copy'?'已复制对局记录':'已复制，发给朋友吧')}catch(e){toast('复制失败，浏览器不允许')}return}
+  if(a==='reset'){if(S.stage==='setup'){sheet=null;return renderSheet()}
+    if(!armReset){armReset=true;return renderSheet()}
+    armReset=false;busy=false;sheet=null;renderSheet();if(mp)return leaveRoom();S=fresh(S.seats,S.opts);save();return render()}
+  /* 多人房间 */
+  if(a==='mp-size'){mpSize=+b.dataset.n;readName();return renderSheet()}
+  if(a==='mk-room')return createRoom(mpSize,readName());
+  if(a==='join-room'){const code=($('#mp-code')?.value||'').replace(/\D/g,'');if(code.length!==4)return toast('房间号是 4 位数字');return joinRoom(code,readName())}
+  if(a==='leave')return leaveRoom();
+  if(a==='size'){if(mp&&host&&S.stage==='lobby')setSize(+b.dataset.n);return}
+  if(a==='mp-start'){if(mp&&host){if(sampleState!=='ok')return toast('还没连上 AI，暂时不能开局');startGame()}return}
+  if(a==='sit'){if(!mp||S.stage!=='lobby')return;const T=b.dataset.t,i=+b.dataset.i,s=S.seats[T][i];
+    if(s.ai){const M=me(),n=M?S.seats[M.T][M.i].n:myName();if(!host)return sendAct({t:'sit',T,i,n});seatPlayer(myUid,{T,i,n});save();return render()}
+    if(host&&!isMe(s)){if(armKick!==s.uid){armKick=s.uid;return toast(`再点一次，请 ${s.n} 离座`)}armKick=null;unseat({T,i});save();return render()}
+    return}
+  if(a==='kick'){if(mp&&host){unseat({T:b.dataset.t,i:+b.dataset.i});save();sheet=null;renderSheet();render()}return}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.clue){loc().draft[+t.dataset.clue]=t.value;return saveLoc()}
+  if(t.id==='chat-in'){loc().chat=t.value;return}
+  if(t.id==='mp-name'){try{localStorage.setItem(NAME,t.value.trim().slice(0,8))}catch(e){}return}
+  if(t.dataset.seat&&!S.mp){const[T,i]=t.dataset.seat.split('-');S.seats[T][+i].n=t.value;return save()}
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.dataset.opt){if(!isHost())return;const k=t.dataset.opt;S.opts[k]=k==='max'||k==='size'?+t.value:t.value;
+    if(k==='size'&&!S.mp){S.seats=mkSeats(S.opts.size,{R:S.seats.R.slice(0,S.opts.size/2),B:S.seats.B.slice(0,S.opts.size/2)});save();render();return renderSheet()}
+    save();render()}
+  if(t.dataset.seat)render();
+});
+document.addEventListener('focusout',ev=>{if(ev.target.dataset&&ev.target.dataset.clue)setTimeout(render,0)});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&sheet){sheet=null;return renderSheet()}
+  if(sheet==='tutorial'&&(ev.key==='ArrowRight'||ev.key==='ArrowLeft'))return tutGo(ev.key==='ArrowRight'?1:-1);
+  if(ev.key!=='Enter'||ev.isComposing)return;
+  if(ev.target.id==='chat-in'){ev.preventDefault();return $('[data-act=chat]')?.click()}
+  if(ev.target.id==='mp-code'){ev.preventDefault();return $('[data-act=join-room]')?.click()}
+  if(ev.target.dataset?.clue){ev.preventDefault();const i=+ev.target.dataset.clue;
+    if(i<2)$('#clue-'+(i+1)).focus();else $('[data-act=encrypt]').click()}
+});
+
