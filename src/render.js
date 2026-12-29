@@ -289,7 +289,7 @@ function sheetContent(){
     return[`和 ${esc(mates)} 商量`,`${histGrid(S.turn,S.step==='decode')}${slips(c.clues,1)}<div class="feed" id="chat-feed"></div><div class="links" id="chat-acts"></div>
     <div class="chatin"><input id="chat-in" value="${esc(loc().chat)}" maxlength="200" autocomplete="off" placeholder="${S.step==='decode'?'只说编号，别说出密词':'说说你的想法，对手也听得到'}" aria-label="发到讨论里的话"><button type="button" class="btn sq ${g.team}" data-act="chat" aria-label="发送">${ic('send')}</button></div>`]}
   if(sheet==='talk'){const d=c.dtalk||[],t=c.talk||[],T=S.turn;
-    return[d.length?'这次的讨论':`${TN[OPP[T]]}的讨论`,(d.length?`<p class="sec">${TN[T]}解密时</p><div class="feed static">${talkHTML(d,'rd')}</div>`:'')+(t.length?`${d.length?`<p class="sec">${TN[OPP[T]]}拦截时</p>`:''}<div class="feed static">${talkHTML(t,'rt')}</div>`:'')]}
+    return[d.length?'这次的讨论':`${TN[OPP[T]]}的讨论`,(canSee(T)?`<div class="kwrow mini ${T}" aria-label="${TN[T]}的四个密词">${S.words[T].map((w,i)=>`<div class="kw"><small>${i+1}</small>${esc(w)}</div>`).join('')}</div>`:'')+(d.length?`<p class="sec">${TN[T]}解密时</p><div class="feed static">${talkHTML(d,'rd')}</div>`:'')+(t.length?`${d.length?`<p class="sec">${TN[OPP[T]]}拦截时</p>`:''}<div class="feed static">${talkHTML(t,'rt')}</div>`:'')]}
   if(sheet==='note')return['出题思路',String(c.note||'').split(/｜/).map(x=>`<p class="notep">${esc(x)}</p>`).join('')];
   return['',''];
 }
