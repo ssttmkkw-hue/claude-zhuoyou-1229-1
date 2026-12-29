@@ -81,20 +81,19 @@ const P={
   /* 对话泡：tx 是尾巴的横坐标，d 是尾巴朝下还是朝上 */
   say:(x,y,w,h,tx)=>`<path d="M${x} ${y+10}q0-10 10-10h${w-20}q10 0 10 10v${h-20}q0 10-10 10H${tx+8}l-10 12 1-12H${x+10}q-10 0-10-10z" fill="#fff" stroke="#191a20" stroke-opacity=".5" stroke-width="1.200"/>`,
   arrow:(x,y,r=0,c='#191a20')=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M-12-5H1v-7L14 0 1 12V5h-13z" fill="${c}" stroke="#fff" stroke-width="1.500"/>`,
-  no:(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" fill="url(#gGold)" stroke="#191a20" stroke-opacity=".5"/><text x="${x}" y="${y+5.500}" text-anchor="middle" font-size="15" font-weight="900" fill="#191a20">${n}</text>`,
   at:(x,y,k,inner)=>`<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`,
   txt:(x,y,t,fill='#191a20',size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fill}">${t}</text>`};
 const W4=['灯塔','熊猫','火车','蜡烛'];
 const TUT=[
   {t:'一眼看懂',pic:P.svg('#efe3c4',
     `<rect x="162" width="158" height="118" fill="#f8efd9"/><rect y="118" width="162" height="112" fill="url(#gCardR)"/><rect x="162" y="118" width="158" height="112" fill="url(#gCardB)"/><rect y="230" width="320" height="50" fill="#171925"/><path d="M162 0v230M0 118h320" stroke="#fff" stroke-width="4"/>`
-    +P.at(22,38,.56,P.card(0,0,1,W4[0]))+P.at(56,38,.56,P.card(0,0,2,W4[1]))+P.at(90,38,.56,P.card(0,0,3,W4[2]))+P.at(124,38,.56,P.card(0,0,4,W4[3]))
-    +P.at(54,90,.8,P.dial(0,0,3))+P.at(86,90,.8,P.dial(0,0,1))+P.at(118,90,.8,P.dial(0,0,4))
-    +P.slip(246,26,'春运回家',-2,104)+P.slip(246,60,'海边站岗',1,104)+P.slip(246,94,'生日许愿',-1,104)
-    +P.face('R',1,-4,142,.9)+P.say(76,134,78,32,86)+P.txt(115,156,'3·1·4！','#191a20',14)+P.mark(124,200,1)
-    +P.face('B',0,232,142,.9)+P.say(170,134,68,32,216)+P.txt(204,156,'3·2·1？','#191a20',14)+P.mark(196,200,0)
-    +P.no(16,104,1)+P.no(178,104,2)+P.no(16,132,3)+P.no(306,132,4)+P.arrow(164,42)+P.arrow(250,120,90)+P.arrow(163,118,135)
-    +P.at(28,255,.66,P.tok(0,0,0))+P.at(60,255,.66,P.tok(0,0,0))+P.txt(104,261,'赢','#e6c47a',18)+P.at(196,255,.66,P.tok(0,0,1))+P.at(228,255,.66,P.tok(0,0,1))+P.txt(272,261,'输','#fff',18))},
+    +[0,1,2,3].map(i=>P.at(25+i*36,38,.6,P.card(0,0,i+1,W4[i]))).join('')
+    +[3,1,4].map((n,i)=>P.at(45+i*34,91,.86,P.dial(0,0,n))).join('')
+    +P.slip(246,25,'春运回家',0,112)+P.slip(246,59,'海边站岗',0,112)+P.slip(246,93,'生日许愿',0,112)
+    +P.face('R',1,-12,146,.86)+P.say(68,128,84,36,82)+[3,1,4].map((n,i)=>P.at(86+i*24,146,.62,P.dial(0,0,n))).join('')+P.mark(118,202,1)
+    +P.face('B',0,243,146,.86)+P.say(168,128,84,36,238)+[3,2,1].map((n,i)=>P.at(186+i*24,146,.62,P.dial(0,0,n))).join('')+P.mark(206,202,0)
+    +P.arrow(163,59)+P.arrow(162,119,90)
+    +P.at(38,255,.66,P.tok(0,0,0))+P.at(70,255,.66,P.tok(0,0,0))+P.txt(112,261.5,'赢','#e6c47a',18)+P.at(200,255,.66,P.tok(0,0,1))+P.at(232,255,.66,P.tok(0,0,1))+P.txt(274,261.5,'输','#fff',18))},
   {t:'看密码，写三句线索',pic:P.svg('#efe3c4',
     P.card(46,48,1,W4[0])+P.card(122,48,2,W4[1])+P.card(198,48,3,W4[2])+P.card(274,48,4,W4[3])
     +`<g fill="none" stroke="#a3241a" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"><path d="M198 92C198 118 66 102 62 126"/><path d="M46 92C46 118 158 104 160 126"/><path d="M274 92C274 112 262 112 258 126"/></g>`
@@ -118,24 +117,21 @@ const TUT=[
   {t:'和朋友玩：开房间，报号码',pic:P.svg('#171925',`<g transform="translate(160 46)"><rect x="-96" y="-28" width="192" height="56" rx="14" fill="url(#gDial)" stroke="#ffcf33" stroke-width="3"/><text y="15" text-anchor="middle" ${DF} font-size="42" letter-spacing="10" fill="#ffcf33">4827</text></g><g stroke="#dcb667" stroke-width="2.500" stroke-dasharray="3 6" fill="none"><path d="M160 76v28M110 76Q60 84 56 108M210 76q50 8 54 32"/></g>`
      +[[56,'R',0],[160,'B',0],[264,'R',2]].map(([x,T,i])=>`<g transform="translate(${x} 176)"><rect x="-43" y="-66" width="86" height="148" rx="14" fill="#0c0d12" stroke="#fff" stroke-width="3"/><rect x="-36" y="-54" width="72" height="124" rx="7" fill="${T==='R'?'url(#gCardR)':'url(#gCardB)'}"/><g transform="translate(-37 -32) scale(.74)">${agent(LOOK[T][i])}</g></g>`).join(''))}];
 
-/* ---------- 等 AI 时的滚筒 ----------
-   纯属好玩，和 AI 实际在做什么没有关系；只在各自的页面上转，不进对局状态 */
+/* ---------- 等 AI 时的俏皮话 ----------
+   纯属好玩，和 AI 实际在做什么没有关系；只在各自的页面上换，不进对局状态 */
 const REELS={
   encrypt:['正在给词语套上假胡子','正在把真话折成纸飞机','正在和输入法吵架','正在偷看隔壁桌的菜单','正在给线索喷隐形墨水','正在翻祖传的歇后语','正在把答案藏进鞋底','正在排练若无其事的表情','正在删掉第八个冷笑话','正在给密码本换封皮','正在请教楼下大爷','正在给废话镀金','正在把重点画成重点','正在用左手写字防追踪','正在往线索里掺水','正在憋一个大的'],
   decode:['正在翻译队友的脑回路','正在倒着读第三遍','正在问自己三个为什么','正在假装早就看懂了','正在回忆队友昨晚吃了什么','正在拿放大镜看标点','正在掰手指头数到四','正在给直觉打电话','正在和左脑开会','正在怀疑队友是卧底','正在把线索泡进热水里','正在扔硬币，但不承认','正在找队友眼神里的答案','正在默念“相信队友”'],
   intercept:['正在把耳朵贴在墙上','正在跟踪一只可疑的鸽子','正在调试窃听器','正在翻对方的垃圾桶','正在假装看报纸','正在给咖啡续第五杯','正在对着地图插大头针','正在破译对方的喷嚏','正在给天花板换灯泡，顺便偷听','正在拼碎纸机里的纸条','正在冲对面练习冷笑','正在把红线绕满整面墙','正在贿赂门口的猫','正在用望远镜看隔壁桌']};
-let REEL={k:'',q:[],l:[]};
-const reelNext=k=>{if(!REEL.q.length)REEL.q=shuffle(REELS[k]).filter(x=>!REEL.l.includes(x));return REEL.q.pop()};
-const reel=k=>`<div class="reel" data-reel="${k}" aria-hidden="true"></div>`;
+/* 一次一句，隔几秒换一句；重画页面时接着显示同一句 */
+let REEL={k:'',q:[],t:'',at:0};
+const reelNext=k=>{if(!REEL.q.length)REEL.q=shuffle(REELS[k]).filter(x=>x!==REEL.t);return REEL.q.pop()};
+const reel=k=>`<p class="reel" data-reel="${k}" aria-hidden="true"></p>`;
 function reelSync(){const el=$('.reel');if(!el)return;const k=el.dataset.reel;
-  if(REEL.k!==k){REEL={k,q:[],l:[]};for(let i=0;i<3;i++)REEL.l.push(reelNext(k))}
-  if(!el.firstChild)el.innerHTML=`<div>${REEL.l.map(x=>`<span>${x}…</span>`).join('')}</div>`}
-setInterval(()=>{const el=$('.reel');if(!el||!el.firstChild||document.hidden)return;
-  REEL.l.push(reelNext(REEL.k));REEL.l.shift();
-  const d=el.firstChild,h=d.firstChild.offsetHeight,fill=()=>{el.innerHTML='';reelSync()};
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!d.animate)return fill();
-  d.insertAdjacentHTML('beforeend',`<span>${REEL.l[2]}…</span>`);
-  d.animate([{transform:'translateY(0)'},{transform:`translateY(${-h*1.12}px)`,offset:.7},{transform:`translateY(${-h}px)`}],{duration:420,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'}).onfinish=fill},1500);
+  if(REEL.k!==k)REEL={k,q:[],t:'',at:0};
+  if(Date.now()-REEL.at>=2800){REEL.t=reelNext(k);REEL.at=Date.now()}
+  const t=REEL.t+'…';if(el.textContent!==t)el.textContent=t}
+setInterval(()=>{if(!document.hidden)reelSync()},400);
 
 /* ---------- 渲染 ---------- */
 let tutIdx=0,toastT=0;
@@ -235,7 +231,7 @@ function view(){
     return{team:T,av:[T,M.i],title:'你们队的密词',sub:`${TN[S.first]}先手 · 只有你和 ${esc(mates)} 看得到`,
       pane:`<div class="deal ${T}">${S.words[T].map((w,i)=>`<div class="dcard"><span>${i+1}</span><b>${esc(w)}</b></div>`).join('')}<div class="seal">绝密</div></div>${sysNote()}`,
       bar:mp?(host?`<button type="button" class="btn pri" data-act="dealt">${ic('play')}开始第 1 轮</button>`:`<button type="button" class="btn" disabled>等房主开始第 1 轮</button>`)
-        :`<button type="button" class="btn" data-act="reroll">${ic('dice')}换一组</button><button type="button" class="btn pri" data-act="dealt">${ic('play')}就用这组</button>`};
+        :`${S.rr?'':`<button type="button" class="btn" data-act="reroll">${ic('dice')}换一组</button>`}<button type="button" class="btn pri" data-act="dealt">${ic('play')}就用这组</button>`};
   }
   if(S.stage==='over'){const w=S.win,W=w.w,draw=W==='draw';
     const kws=T=>`<div class="kwrow ${T}">${S.words[T].map((x,i)=>`<div class="kw"><small>${i+1}</small>${esc(x)}</div>`).join('')}</div>`;
@@ -251,7 +247,7 @@ function view(){
       return{you:1,team:T,av:[T,ei],title:'轮到你加密',sub:'给三个密词各写一条线索',
         pane:`${histGrid(T,true,c.code)}
           <div class="coderow"><span>本次密码</span>${dials(c.code)}</div>
-          ${c.code.map((k,i)=>`<label class="clu"><i class="abc">${ABC[i]}</i><span class="ctag ${T}"><b>${k}</b>${esc(S.words[T][k-1])}</span><input id="clue-${i}" data-clue="${i}" value="${esc(d[i])}" maxlength="20" autocomplete="off" placeholder="线索 ${ABC[i]}"></label>`).join('')}${sysNote()}`,
+          ${c.code.map((k,i)=>`<label class="clu"><i class="abc">${ABC[i]}</i><span class="ctag ${T}">${esc(S.words[T][k-1])}</span><input id="clue-${i}" data-clue="${i}" value="${esc(d[i])}" maxlength="20" autocomplete="off" placeholder="线索 ${ABC[i]}"></label>`).join('')}${sysNote()}`,
         bar:`${S.log.some(x=>x.talk.length)?`<button type="button" class="btn nar" data-sheet="board-${T}">${ic('chat')}${TN[O]}讨论</button>`:''}<button type="button" class="btn pri" data-act="encrypt" ${wait?'disabled':''}>${ic('send')}${wait?'已发出，等同步…':'发给队友'}</button>`}}
     const mine=!!M&&M.T===T;
     return{team:T,av:[T,ei],title:`${esc(e.n)} 正在写线索`,sub:e.ai?S.err?esc(st):'':TN[T],

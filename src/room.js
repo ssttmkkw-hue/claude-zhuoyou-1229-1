@@ -64,7 +64,7 @@ function command(a,d,uid){
       for(const T of ['R','B'])S.seats[T].forEach((x,i)=>{if(castOf(x)?.id===c.id)S.seats[T][i]=old?{n:old.n,ai:true,ch:old.id,m:x.m}:{ai:true,m:x.m}});
       S.seats[d.T][d.i]={n:c.n,ai:true,ch:c.id,m:seat.m};fillAI(S.seats);save();return render()}
     case'model':return S.stage==='pick'||S.stage==='lobby'||S.stage==='setup'?setModel(String(d.m),d.T,d.i):undefined;
-    case'reroll':if(mp||S.stage!=='deal')return;reroll();save();return render();
+    case'reroll':if(mp||S.stage!=='deal'||S.rr)return;S.rr=1;reroll();save();return render();
     case'dealt':if(S.stage==='deal')beginPlay();return;
     case'next':if(!mp&&S.stage==='play'&&S.step==='reveal')next();return;
     case'ff':FF=true;return;
