@@ -4,10 +4,11 @@
    两队密词都在房间状态里，只是各自的页面不显示对方的：这是朋友局，不防拆页面偷看。 */
 let outQ=[],lastSent=0,actBusy=false,actDirty=false,pushing=false,pushDirty=false,pushGap=400,lastPush=0;
 const myName=()=>{try{return localStorage.getItem(NAME)||''}catch(e){return''}};
-const pend=()=>!!S.mp&&!isHost()&&lastSent>((S.seen||{})[myUid]||0);
+const pend=()=>REMOTE?PEND.k===stepKey()&&Date.now()-PEND.t<4000:!!S.mp&&!isHost()&&lastSent>((S.seen||{})[myUid]||0);
 const netWhy=()=>net==='wait'?'还在连接房间服务，稍等几秒再试':'这里用不了多人房间：需要登录 Claude，并在 Claude 里打开这个页面';
 /* 某个账号现在是否开着这个房间。连不上「在场状态」时返回 null，表示不知道 */
 function online(uid){
+  if(REMOTE)return R&&R.on?R.on.includes(uid):null;
   if(!rm||!R)return null;
   try{if(!rm.connected())return null;return rm.peers().some(p=>{const j=p.presence&&p.presence.jm;return !!j&&j.g===R.code&&(p.by||j.u)===uid})}catch(e){return null}
 }
@@ -32,11 +33,13 @@ async function pump(){
 
 /* 其他玩家：把操作交给房主 */
 function sendAct(a){
+  if(REMOTE){PEND={k:stepKey(),t:Date.now()};wsSend({t:'act',a});if(a.t!=='say'&&a.t!=='ask'){render();setTimeout(render,4100)}return}
   if(!R)return;
   a.id=lastSent=Math.max(Date.now(),lastSent+1);outQ.push(a);outQ=outQ.slice(-5);publish();render();
   const id=a.id;setTimeout(()=>{if(R&&!R.host&&((S.seen||{})[myUid]||0)<id){toast('房主还没收到，可能不在线。等房主回来会自动补上。');render()}},9000);
 }
 function publish(){
+  if(REMOTE)return;
   if(!R)return;
   const pkt={g:R.code,u:myUid,h:R.host?1:0,q:R.host?[]:outQ};
   if(rm)rm.presence({jm:pkt}).catch(()=>{});
@@ -57,43 +60,6 @@ function ingest(uid,pkt){
   for(const a of pkt.q){if(!a||typeof a.id!=='number'||a.id<=last)continue;last=S.seen[uid]=a.id;ch=true;try{remoteAct(uid,a)}catch(e){}}
   if(ch){save();render()}
 }
-function remoteAct(uid,a){
-  if(a.t==='sit')return seatPlayer(uid,a);
-  const seat=seatOf(uid);if(!seat)return;
-  if(a.t==='leave')return unseat(seat);
-  applyAct(seat,a);
-}
-function uniqName(n,uid){
-  n=String(n||'').replace(/[（）()]/g,'').trim().slice(0,8)||'特工';
-  const used=()=>['R','B'].some(T=>S.seats[T].some(s=>s.n===n&&s.uid!==uid));
-  for(let k=2;used()&&k<20;k++)n=n.replace(/\d+$/,'')+k;return n}
-/* 入座和换座只在开局前有效；开局后进来的人旁观 */
-function seatPlayer(uid,a){
-  const cur=seatOf(uid),nm=uniqName(a.n,uid);
-  if(S.stage!=='lobby'){return}
-  let T=a.T,i=a.i;const free=(T,i)=>!!(S.seats[T]&&S.seats[T][i]&&S.seats[T][i].ai);
-  if(!free(T,i)){
-    if(cur){S.seats[cur.T][cur.i].n=nm;return}
-    const cnt=T=>S.seats[T].filter(s=>!s.ai).length;T=cnt('R')<=cnt('B')?'R':'B';i=S.seats[T].findIndex(s=>s.ai);
-    if(i<0){T=OPP[T];i=S.seats[T].findIndex(s=>s.ai)}if(i<0)return}
-  S.seats[T][i]={n:nm,ai:false,uid};
-  if(cur)S.seats[cur.T][cur.i]={n:uniqName(AINAMES[cur.T][cur.i],null),ai:true};
-}
-/* 离座：座位交还给 AI，对局中由 AI 接着打 */
-function unseat(seat){
-  const s=S.seats[seat.T][seat.i];if(!s||s.ai)return;
-  const nm=uniqName(AINAMES[seat.T][seat.i],s.uid);
-  S.seats[seat.T][seat.i]={n:nm,ai:true};
-  if(S.stage==='play')setTimeout(runAI,0);
-}
-function setSize(size){
-  const n=size/2,hs=[];['R','B'].forEach(T=>S.seats[T].slice(n).forEach(s=>{if(!s.ai)hs.push(s)}));
-  const seats=mkSeats(size,{R:S.seats.R.slice(0,n),B:S.seats.B.slice(0,n)},true);
-  for(const h of hs){const T=['R','B'].find(T=>seats[T].some(s=>s.ai));if(!T)return toast('人比座位多，先请多出来的人离座');seats[T][seats[T].findIndex(s=>s.ai)]=h}
-  S.seats=seats;S.opts.size=size;save();render();
-}
-function toLobby(){const x=fresh(S.seats,S.opts);x.stage='lobby';x.mp=S.mp;x.seen=S.seen;x.rev=S.rev;S=x;save();render()}
-
 /* 订阅：房间状态、在场的人、别人的操作 */
 function watchRoom(){
   const code=R.code;let got=false;
@@ -101,15 +67,17 @@ function watchRoom(){
   R.un.push(db.doc('rooms/'+code).onSnapshot(snap=>{
     if(!R||R.code!==code)return;
     if(!snap.exists){if(got&&!(snap.metadata&&snap.metadata.fromCache)&&!R.host)closeRoom('房间已经解散');return}
-    if(!(snap.metadata&&snap.metadata.fromCache)){got=true;clearTimeout(t)}
+    if(!(snap.metadata&&snap.metadata.fromCache)){got=true;R.lost=0;clearTimeout(t)}
     if(R.host)return;
     let x=null;try{x=JSON.parse(snap.data().json)}catch(e){}
     if(!x||x.v!==1||!x.mp)return;
     if(S.mp&&S.gid===x.gid&&(S.rev||0)>=(x.rev||0))return;
     const k=S.mp?stepKey():'';S=x;
-    if(stepKey()!==k&&['chat','talk','note','past','settings','board-R','board-B'].includes(sheet)){sheet=null;renderSheet()}
+    if(stepKey()!==k){if(['settings'].includes(sheet)){sheet=null;renderSheet()}closeStale()}
     render();
-  },()=>{clearTimeout(t);if(R&&R.code===code)closeRoom('房间连接断开了')}));
+  },()=>{clearTimeout(t);if(!R||R.code!==code)return;
+    /* 连接断了先自己重连，间隔从 1 秒起翻倍，最多 8 秒；不把人踢回主页 */
+    R.lost=Math.min((R.lost||500)*2,8000);toast('连接断开，正在重连…');setTimeout(()=>{if(R&&R.code===code)watchRoom()},R.lost)}));
 }
 function watchPeers(){
   if(!rm||!R||R.peers)return;R.peers=true;const code=R.code;let was=null;
@@ -144,12 +112,14 @@ function dropRoom(){
 }
 function closeRoom(msg){dropRoom();loadSolo();sheet=null;renderSheet();render();if(msg)toast(msg)}
 function leaveRoom(){
+  if(REMOTE){wsSend({t:'leave'});return remoteHome()}
   if(!R)return;
   if(R.host){db.doc('rooms/'+R.code).delete().catch(()=>{});try{localStorage.removeItem(ROOMSAVE)}catch(e){}}
   else if(me())sendAct({t:'leave'});
   closeRoom(R.host?'房间已解散':'已离开房间');
 }
 async function createRoom(size,name){
+  if(REMOTE)return wsSend({t:'create',size,n:name,opts:S.opts});
   if(net!=='ok')return toast(netWhy());
   if(sampleState!=='ok')return toast('这里连不上 AI，没法当房主');
   let code,ok=false;
@@ -166,6 +136,7 @@ async function createRoom(size,name){
   enterRoom(code,true,x);
 }
 async function joinRoom(code,name,quiet){
+  if(REMOTE)return wsSend({t:'join',code,n:name});
   if(net!=='ok')return quiet?null:toast(netWhy());
   let snap;try{snap=await db.doc('rooms/'+code).get()}catch(e){return quiet?null:toast('连不上房间服务，稍后再试')}
   if(!snap.exists){if(quiet){try{localStorage.removeItem(ROOM)}catch(e){}return}return toast(`没找到房间 ${code}`)}
@@ -179,7 +150,7 @@ async function joinRoom(code,name,quiet){
   else if(!host&&!me())toast('对局已经开始，你先旁观');
 }
 async function netBoot(){
-  const use=window.claude&&window.claude.use;if(!use){net='none';return}
+  const use=window.claude&&window.claude.use;if(!use)return wsBoot();
   const get=n=>Promise.resolve().then(()=>use(n)).catch(()=>null);
   get('room').then(x=>{rm=x;if(rm&&R)watchPeers()});
   [db,usr]=await Promise.all([get('db'),get('user')]);
@@ -190,4 +161,5 @@ async function netBoot(){
   if(net==='ok'&&r&&r.code)await joinRoom(String(r.code),myName(),true);
   if(sheet==='mp')renderSheet();
 }
+setInterval(()=>{if(S&&S.mp&&R&&R.host)watchdog()},3000);
 

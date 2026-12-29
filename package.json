@@ -1,0 +1,17 @@
+{
+  "name": "jiema",
+  "version": "2.0.0",
+  "private": true,
+  "description": "截码对决：两队猜密码的联机桌游",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "python3 src/build.py",
+    "start": "node server/index.js",
+    "dev": "AI_PROVIDER=mock node server/index.js",
+    "test": "node test/rules.js && node test/net.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "ws": "^8.23.4"
+  }
+}

@@ -1,7 +1,7 @@
 /* ---------- 启动 ---------- */
 /* 旧存档整理：早期版本的共用设备流程、旧的默认难度、旧的讨论和草稿字段 */
 function migrate(){
-  delete S.cover;delete S.deal;S.study=S.study||{};S.st=S.st||'';
+  delete S.cover;delete S.deal;S.study=S.study||{};S.first=S.first||'R';S.st=S.st||'';
   if(!S.mp){const all=S.seats.R.concat(S.seats.B),watch=all.every(x=>x.ai);all.forEach((x,i)=>x.ai=watch||i>0)}
   S.opts.size=S.seats.R.length*2;
   if(!S.mp){const leg=x=>/^[RB][1-4]$/.test(x.n);if(S.seats.R.concat(S.seats.B).some(leg)){const keep=T=>S.seats[T].map(x=>leg(x)?(x.ai?null:{...x,n:soloName()}):x);S.seats=mkSeats(S.opts.size,{R:keep('R'),B:keep('B')})}}
@@ -26,5 +26,5 @@ window.claude?.hot?.snapshot?.(()=>S&&!S.mp?S:null);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 const use=window.claude?.use;
 if(use){Promise.resolve().then(()=>use('sample')).then(s=>{sample=s;sampleState=s?'ok':'none';if(S){render();runAI()}},()=>{sampleState='none';if(S){render();runAI()}})}
-else{sampleState='none';setTimeout(()=>{if(S){render();runAI()}},0)}
+/* 没有 Claude 环境时先问问是不是连着游戏服务器，由 wsBoot 定结果 */
 netBoot();

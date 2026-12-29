@@ -1,0 +1,26 @@
+# Render 蓝图：在 Render 里选这个仓库就会按这里建服务。密钥不写在这里，创建时在 Render 页面上填。
+services:
+  - type: web
+    name: jiema
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Claude 的 API 密钥，必填
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # 阿里云百炼的 API 密钥，不用就留空
+      - key: DASHSCOPE_API_KEY
+        sync: false
+      # 访问码：填了以后，打开网页要先输入它，防止陌生人用掉额度
+      - key: ACCESS_CODE
+        sync: false
+      # 全站每天最多调用 AI 的次数
+      - key: AI_DAILY_CALLS
+        value: "1500"

@@ -1,0 +1,39 @@
+'use strict';
+/* 规则测试：提前判定、换先手、线索方向错开、提议解析。运行：npm test */
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const stub = read('server/room.js').match(/const STUB = `([\s\S]*?)`;/)[1];
+const g = vm.runInNewContext(stub + read('src/game.js') + '\n' + read('src/room.js') + '\n({get S(){return S},set S(v){S=v},fresh,settled,isOver,finish,laneOf,planClues,setTeam,parseCode,abcText,command,SETS})',
+  { console, setTimeout, window: { JM_PACE: 0 }, SRV: { push() {}, toast() {}, online: () => true, models: () => [] }, localStorage: { getItem: () => null, setItem() {} } });
+const plain = x => JSON.parse(JSON.stringify(x));
+
+/* 参数：先手、轮次、红截、红误、蓝截、蓝误、刚打完的是谁。返回赢家，没结束返回 null */
+function end(first, round, rw, rb, bw, bb, turn = first) {
+  const S = g.fresh(); Object.assign(S, { stage: 'play', step: 'reveal', first, turn, round, tok: { R: { w: rw, b: rb }, B: { w: bw, b: bb } } }); g.S = S;
+  if (!g.isOver()) return null; g.finish(); return S.win.w;
+}
+assert.equal(end('R', 3, 0, 2, 0, 0), 'B', '红队失误 2 次，蓝队怎么打都赢');
+assert.equal(end('R', 3, 0, 0, 2, 0), 'B', '红队被截 2 次，蓝队怎么打都赢');
+assert.equal(end('B', 3, 0, 0, 0, 2), 'R', '蓝队先手时同样成立');
+assert.equal(end('R', 3, 0, 0, 2, 1), null, '蓝队可能也失误 2 次，要打完');
+assert.equal(end('R', 3, 1, 2, 0, 0), null, '红队可能也截满 2 次，要打完');
+assert.equal(end('R', 3, 0, 1, 1, 0), null, '还没人达成');
+assert.equal(end('R', 3, 1, 0, 0, 0, 'B'), null, '打完一轮没人达成');
+
+g.S = g.fresh(); g.S.stage = 'over'; g.command('again'); assert.equal(g.S.first, 'B', '下一局蓝队先手');
+
+/* 每组题连打四轮同一个词：不能连着两次强特征，也不能重复 */
+g.SETS.forEach((set, n) => {
+  assert(set.q.length === 4 && set.q.every((q, k) => q.length === 4 && q.every(c => ![...set.w[k]].some(ch => c.includes(ch)))), '低暴露线索不合规：' + set.w);
+  g.S = g.fresh(); g.setTeam('R', n); const S = g.S; S.seats.R.forEach(s => { s.ai = true; });
+  let last = null; const seen = new Set();
+  for (let r = 1; r <= 4; r++) {
+    S.round = r; const lane = g.laneOf('R', 1, r), clues = g.planClues('R', [1, 2, 3], r);
+    assert(!(lane === 'hot' && last === 'hot'), '连着两次强特征'); last = lane;
+    clues.forEach((t, i) => { assert(t && !seen.has(t), '线索重复：' + t); seen.add(t); S.hist.R[i].push({ r, t }); });
+  }
+});
+
+for (const t of ['提议 231', '先看看\n\n提议：231', '提议：A2 B3 C1', '提议：B3 C1 A2', '提议 124\n改主意了，提议 2-3-1']) assert.deepEqual(plain(g.parseCode(t, null)), [2, 3, 1], t);
+assert.equal(g.abcText('酒桌归二\n\n提议：A2 B3 C1'), '酒桌归二　提议 231');
+console.log('规则测试通过');

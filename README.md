@@ -5,26 +5,42 @@
 
 手机竖屏的两队猜词传讯游戏：每队守四个密词，写线索、猜密码、截情报。可以一个人对战 AI，也可以开房间多人一起玩，支持 4、6、8 人场。
 
-- `index.html`：完整的单文件页面，直接打开即可。
-- `src/`：页面的各个部分（样式和骨架 `top.html`，规则与 AI `game.js`，多人房间 `net.js`，界面 `render.js`，启动 `boot.js`）。
-- 改完 `src/` 后运行 `python3 src/build.py` 重新生成 `index.html`。
+## 部署到 Render
 
-### 运行环境
+1. 打开 https://dashboard.render.com/blueprints ，点 New Blueprint Instance，选这个仓库（会读取 `render.yaml`）。
+2. 按提示填变量：
+   - `ANTHROPIC_API_KEY`：Claude 的密钥，必填
+   - `DASHSCOPE_API_KEY`：阿里云百炼的密钥，不用就留空
+   - `ACCESS_CODE`：访问码，建议填。不填的话，拿到网址的人都能用你的额度
+3. 部署完打开 Render 给的网址。单人局直接开始；多人局建房后把邀请链接发给朋友。
 
-AI 队友和对手、多人房间都依赖 Claude 的 artifact 运行环境（`window.claude`）。页面需要作为 Claude artifact 打开才能开局；在普通网页里打开只能看到主页，开局按钮不可用。
+密钥只放在 Render，网页和仓库里都没有。免费方案闲置一段时间会休眠，休眠或重新部署后，没打完的对局会丢失。
 
-## 这一版新增
+### 其他变量
 
-- 精选题组从 12 组扩到 25 组；线索改为“好玩”和“难猜”各占一半，每组排好两套整局搭配
-- 三条线索改用 A、B、C 标记，四个密词仍是 1 到 4 号
-- 线索发出后，队友解读和对手商量同时在后台进行；对手的讨论逐字播放，可以快进，播完停几秒再揭晓
-- 自己加密时可以翻看蓝队之前几轮的讨论
-- 顶部还没拿到的“截”“误”标记改淡、模糊
+| 变量 | 默认 | 作用 |
+| --- | --- | --- |
+| `AI_DAILY_CALLS` | 1500 | 全站每天最多调用 AI 的次数 |
+| `CLAUDE_MODELS` | Opus、Sonnet、Haiku | 可选的 Claude 模型，逗号分隔，第一个是默认 |
+| `ALIYUN_MODELS` | qwen-plus,qwen-max | 可选的阿里云模型，逗号分隔 |
+| `DASHSCOPE_BASE_URL` | 北京地域 | 其他地域的密钥要换成对应地域的地址 |
+| `AI_CONCURRENCY` | 10 | 同时进行的 AI 调用数 |
 
-## 之前已有
+一局大约要调多少次 AI（4 人场、单人对战，用假 AI 数的）：深思每轮约 18 次，快速每轮约 4 次。
 
-- 八位性格不同的 AI 特工，单人开局前可以挑队友和对手
-- 头两局一定从精选题组里抽，之后四成概率
-- 出题加了“局外人盲测”：AI 新写的线索先让不知背景的 AI 盲猜，猜得中的不用
-- 揭晓后两队各有一位 AI 说一句现场反应
-- 内部对打测试的脚本和结果见 `sim/`
+## 本地开发
+
+```bash
+npm ci
+npm run dev    # 假 AI，不联网、不花钱
+npm test       # 规则测试 + 联机测试
+```
+
+## 代码结构
+
+- `src/`：页面。样式和骨架 `top.html`，规则与 AI `game.js`，房间操作 `room.js`，界面 `render.js`，连服务器 `ws.js`，artifact 房间 `net.js`，启动 `boot.js`。
+- `index.html`：由 `python3 src/build.py` 从 `src/` 生成，不要直接改。
+- `server/`：Node 服务器。规则和页面用同一份代码；每个人只收到自己该看的内容。
+- `test/`：测试。`sim/`：早期 AI 对打的脚本和结果。
+
+同一个页面也能作为 Claude artifact 打开，那时 AI 和房间用的是 Claude 自带的能力，不需要服务器和密钥。
