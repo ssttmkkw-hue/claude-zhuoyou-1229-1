@@ -46,6 +46,7 @@ npm test       # 规则测试 + 联机测试
 
 - `src/`：页面。样式和骨架 `top.html`，规则与 AI `game.js`，房间操作 `room.js`，界面 `render.js`，连服务器 `ws.js`，artifact 房间 `net.js`，启动 `boot.js`。
 - `index.html`：由 `python3 src/build.py` 从 `src/` 生成，不要直接改。
+- `src/fonts/`：内嵌在网页里的两个小字体，只含首页标题、“绝密”、结算标题的字，以及数字和英文。这些固定文字改了，要先用 `src/fonts.py` 重新裁剪。其他文字用手机自带字体，不连外部字体服务（Google Fonts 在国内常加载不全，会出现一行里个别字字体不同）。
 - `server/`：Node 服务器。规则和页面用同一份代码；每个人只收到自己该看的内容。
 - `test/`：测试。`sim/`：早期 AI 对打的脚本和结果。
 

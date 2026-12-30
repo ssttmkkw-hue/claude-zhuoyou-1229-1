@@ -64,7 +64,7 @@ const face=(T,look,cls='')=>`<span class="av ${T} ${cls}"><svg viewBox="0 0 100 
 const avatar=(T,i,cls='')=>face(T,lookOf(T,i),cls);
 const seatIdx=(T,who)=>Math.max(0,S.seats[T].findIndex(s=>String(who).replace('（AI）','')===s.n));
 
-const DF='font-family="ZCOOL QingKe HuangYou,Noto Sans SC,sans-serif"';
+const DF='font-family="JM Disp,PingFang SC,sans-serif"';
 const HERO=`<svg viewBox="0 0 390 270" preserveAspectRatio="xMidYMax slice" role="img" aria-label="红队特工和蓝队特工隔着一封密信对峙">
 <rect width="390" height="270" fill="url(#hNight)"/>
 <g stroke="#dcb667" stroke-width="1" opacity=".3">${Array.from({length:25},(_,i)=>{const a=(-84+i*7)*Math.PI/180;return `<path d="M195 300L${(195+Math.sin(a)*420).toFixed(1)} ${(300-Math.cos(a)*420).toFixed(1)}"/>`}).join('')}</g>
