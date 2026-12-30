@@ -4,6 +4,7 @@ function remoteAct(uid,a){
   if(a.t==='sit')return seatPlayer(uid,a);
   const seat=seatOf(uid);if(!seat)return;
   if(a.t==='leave')return unseat(seat);
+  if(a.t==='me')return command('me',{n:a.n,lk:a.lk},uid);
   applyAct(seat,a);
 }
 function uniqName(n,uid){
@@ -19,7 +20,7 @@ function seatPlayer(uid,a){
     if(cur){S.seats[cur.T][cur.i].n=nm;return}
     const cnt=T=>S.seats[T].filter(s=>!s.ai).length;T=cnt('R')<=cnt('B')?'R':'B';i=S.seats[T].findIndex(s=>s.ai);
     if(i<0){T=OPP[T];i=S.seats[T].findIndex(s=>s.ai)}if(i<0)return}
-  S.seats[T][i]={n:nm,ai:false,uid};
+  S.seats[T][i]={n:nm,ai:false,uid,lk:okLook(a.lk!=null?a.lk:cur?S.seats[cur.T][cur.i].lk:0)};
   if(cur)S.seats[cur.T][cur.i]={n:uniqName(AINAMES[cur.T][cur.i],null),ai:true};
 }
 /* 离座：座位交还给 AI，对局中由 AI 接着打 */
@@ -55,12 +56,15 @@ function resize(k){const M=solo1();if(M&&M.i>=k/2)swapSeat(M,{T:M.T,i:0});S.opts
 const allow=uid=>!S.mp||S.mp.host===uid;
 function command(a,d,uid){
   d=d||{};const mp=!!S.mp,seat=S.seats[d.T]&&S.seats[d.T][d.i];
-  if(!allow(uid)&&a!=='sit')return;
+  if(!allow(uid)&&a!=='sit'&&a!=='me')return;
   switch(a){
-    case'start':if(mp||S.stage!=='setup')return;{const M=solo1();if(!M||d.n)S.seats[M?M.T:'R'][M?M.i:0]={n:String(d.n||'').trim().slice(0,8)||soloName(),ai:false}}S.err=null;S.stage='pick';save();return render();
+    case'start':if(mp||S.stage!=='setup')return;{const M=solo1();if(!M||d.n)S.seats[M?M.T:'R'][M?M.i:0]={n:ownName(d.n||soloName()),ai:false,lk:okLook(d.lk!=null?d.lk:myLook())}}S.err=null;S.stage='pick';save();return render();
     case'watch':if(mp)return;{const M=solo1();if(M){S.seats[M.T][M.i]={ai:true};fillAI(S.seats)}}return startGame();
     case'go':if(mp||S.stage!=='pick')return;return startGame();
     case'myseat':{if(mp||S.stage!=='pick'||!seat||!seat.ai)return;const M=solo1();if(!M)return;swapSeat(M,{T:d.T,i:+d.i});save();return render()}
+    /* 改自己的名字和形象：单人在选人页，房间里在候场时 */
+    case'me':{const M=mp?seatOf(uid):solo1();if(!M||S.stage!==(mp?'lobby':'pick'))return;const s=S.seats[M.T][M.i];
+      if(d.n!==undefined)s.n=mp?uniqName(d.n,uid):ownName(d.n);if(d.lk!==undefined)s.lk=okLook(d.lk);save();return render()}
     case'first':if(mp||S.stage!=='pick'||(d.T!=='R'&&d.T!=='B'))return;S.first=d.T;save();return render();
     case'psize':if(mp||S.stage!=='pick'||!OPTV.size.includes(+d.n))return;return resize(+d.n);
     case'cast':{if(S.stage!=='pick'||!seat||!seat.ai)return;const c=CASTBY[d.id],old=castOf(seat);if(!c)return;
@@ -79,7 +83,7 @@ function command(a,d,uid){
     case'opt':return setOpt(d.k,d.v);
     case'mp-start':if(!mp||S.stage!=='lobby')return;if(sampleState!=='ok')return toast('还没连上 AI，暂时不能开局');return startGame();
     case'sit':{if(!mp||S.stage!=='lobby'||!seat)return;
-      if(seat.ai){const M=seatOf(uid);seatPlayer(uid,{T:d.T,i:d.i,n:M?S.seats[M.T][M.i].n:d.n});save();return render()}
+      if(seat.ai){const M=seatOf(uid);seatPlayer(uid,{T:d.T,i:d.i,n:M?S.seats[M.T][M.i].n:d.n,lk:d.lk});save();return render()}
       if(allow(uid)&&seat.uid!==uid){unseat({T:d.T,i:d.i});save();return render()}return}
     case'kick':if(mp&&seat&&!seat.ai&&seat.uid!==uid){unseat({T:d.T,i:d.i});save();render()}return;
   }

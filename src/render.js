@@ -21,15 +21,22 @@ function agent(o){
     panama:`<g transform="rotate(-4 50 24)"><ellipse cx="50" cy="26" rx="34" ry="6.6" fill="${H}"/><ellipse cx="50" cy="27.400" rx="30" ry="4.200" fill="#000" opacity=".16"/><path d="M32 25C31 9 36 3.5 43 5.2Q50 8.6 57 5.2C64 3.5 69 9 68 25Z" fill="${H}"/><path d="M52 6.8Q54.5 6.6 57 5.2C64 3.5 69 9 68 25H52Z" fill="#000" opacity=".12"/><path d="M32 25c-.2-3 0-5.6.5-8.2Q50 12.2 67.5 16.8c.5 2.6.7 5.2.5 8.2Q50 19.4 32 25Z" fill="${band}"/><path d="M36 17C36 10.5 38.5 7.8 42.5 7.4" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
     beret:`<path d="M24.500 27.500C18 8 62-2.500 76.500 13.500C83 22 65 27 48 27C38 27 28 31.500 24.500 27.500Z" fill="${H}"/><path d="M52 4.600C64 3.600 74 9.500 76.500 14.500C79.500 21 68 25.200 56 26.200Z" fill="#000" opacity="${dark?.4:.14}"/><path d="M30 14C36 7.500 46 5 54 5.200" stroke="#fff" stroke-opacity="${dark?.2:.55}" stroke-width="2.200" fill="none" stroke-linecap="round"/><path d="M26 27.200Q49 20.500 72.500 21.500" stroke="${band}" stroke-width="3" fill="none"/><path d="M50 4.400l2.800-6" stroke="${dark?'#2c3042':'#bdb39c'}" stroke-width="3" stroke-linecap="round"/><circle cx="33.500" cy="20.500" r="2.600" fill="url(#gGold)"/><circle cx="33" cy="20" r=".9" fill="#fff" opacity=".8"/>`,
     cap:`<path d="M84.500 26.500Q78.500 32.500 66 28.200L60 22Q74 20.500 84.500 26.500Z" fill="${H}"/><path d="M84.500 26.500Q78.500 32.500 66 28.200L60 22Q74 20.500 84.500 26.500Z" fill="#000" opacity=".4"/><path d="M28.500 27.500C26 6 70.500 3.500 72 22.500Q50 17 28.500 27.500Z" fill="${H}"/><path d="M52 7.200C64 7.600 71.500 13.500 72 22.500Q62 20 52 19.800Z" fill="#000" opacity=".2"/><path d="M50 7Q43.500 15 41.500 22.800M50 7Q58.500 13.500 61.500 20.600" stroke="#000" stroke-opacity=".28" stroke-width="1" fill="none"/><path d="M33 18C34.500 12.500 39 9.200 44.500 8.200" stroke="#fff" stroke-opacity="${dark?.2:.4}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="50" cy="7" r="2" fill="${band}"/><path d="M29 25.200Q50 17.200 71.800 21.200" stroke="${band}" stroke-width="2.600" fill="none"/>`,
-    bowler:`<ellipse cx="50" cy="25.500" rx="27.500" ry="5.400" fill="${H}"/><ellipse cx="50" cy="25.500" rx="27.500" ry="5.400" fill="#000" opacity=".34"/><path d="M33 25C33-1.500 67-1.500 67 25Z" fill="${H}"/><path d="M52 5.200C61 6 67 12.500 67 25H52Z" fill="#000" opacity=".2"/><path d="M33 25c0-3 .1-5.200.6-7.400Q50 13.400 66.400 17.600c.5 2.200.6 4.400.6 7.400Q50 19.800 33 25Z" fill="${band}"/><path d="M37.500 17C38 11 41 7.500 45.500 6.500" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>`}[o.hat];
+    bowler:`<ellipse cx="50" cy="25.500" rx="27.500" ry="5.400" fill="${H}"/><ellipse cx="50" cy="25.500" rx="27.500" ry="5.400" fill="#000" opacity=".34"/><path d="M33 25C33-1.500 67-1.500 67 25Z" fill="${H}"/><path d="M52 5.200C61 6 67 12.500 67 25H52Z" fill="#000" opacity=".2"/><path d="M33 25c0-3 .1-5.200.6-7.400Q50 13.400 66.400 17.600c.5 2.200.6 4.400.6 7.400Q50 19.800 33 25Z" fill="${band}"/><path d="M37.500 17C38 11 41 7.500 45.500 6.500" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>`}[o.hat]||'';
   const glint='stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"';
   const gl={
     bar:`<path d="M31.200 36.800h17q1.500 0 1.500 1.500v2.700q0 6.200-8.700 6.200t-9.300-6.700z" fill="url(#gLens)"/><path d="M68.800 36.800h-17q-1.500 0-1.500 1.500v2.700q0 6.200 8.700 6.200t9.300-6.700z" fill="url(#gLens)"/><path d="M30.500 36h39v2.500h-39z" fill="#0c0d13"/><path d="M34.500 40.200l5.500-1.500M54.500 40.200l5.500-1.500" ${glint} fill="none"/>`,
     round:`<circle cx="41" cy="41.500" r="7.300" fill="url(#gLens)" stroke="url(#gGold)" stroke-width="1.400"/><circle cx="59" cy="41.500" r="7.300" fill="url(#gLens)" stroke="url(#gGold)" stroke-width="1.400"/><path d="M48.200 40.300q1.800-1.700 3.600 0M33.700 40.500l-2.700-1M66.300 40.500l2.700-1" stroke="#c9a45c" stroke-width="1.400" fill="none" stroke-linecap="round"/><path d="M37 39.500l4-2.300M55 39.500l4-2.300" ${glint} fill="none"/>`,
     cat:`<path d="M28.500 33.200L48.200 37Q48.500 47.200 40.500 47.200Q33 47.200 31.800 38.500Z" fill="url(#gLens)"/><path d="M71.500 33.200L51.800 37Q51.500 47.200 59.500 47.200Q67 47.200 68.200 38.500Z" fill="url(#gLens)"/><path d="M48 38.200h4" stroke="#0c0d13" stroke-width="2"/><circle cx="30.800" cy="34.600" r="1.100" fill="url(#gGold)"/><circle cx="69.200" cy="34.600" r="1.100" fill="url(#gGold)"/><path d="M35.500 40l6 1.200M58.500 41.200l6-1.200" ${glint} fill="none"/>`,
+    eyes:`<ellipse cx="41.5" cy="42" rx="2.5" ry="2.9" fill="#17181f"/><ellipse cx="58.5" cy="42" rx="2.500" ry="2.900" fill="#17181f"/><circle cx="42.300" cy="41" r=".8" fill="#fff"/><circle cx="59.300" cy="41" r=".8" fill="#fff"/><path d="M36.500 36q5-2.800 9.500-.4M54 35.600q4.500-2.400 9.500.4" stroke="#17181f" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    lash:`<ellipse cx="41.500" cy="42.300" rx="2.700" ry="3.200" fill="#17181f"/><ellipse cx="58.500" cy="42.300" rx="2.700" ry="3.200" fill="#17181f"/><circle cx="42.400" cy="41.200" r=".9" fill="#fff"/><circle cx="59.400" cy="41.200" r=".9" fill="#fff"/><path d="M36.600 41.600Q38.500 38 42 38.200 44.600 38.400 45.600 40.400M36.800 41.400l-2-1.300M63.400 41.600Q61.500 38 58 38.200 55.400 38.400 54.400 40.400M63.200 41.400l2-1.300" stroke="#17181f" stroke-width="1.500" fill="none" stroke-linecap="round"/><path d="M37 34.800q4.500-2.200 8.500-.5M54.500 34.300q4-1.700 8.500.5" stroke="${o.hcol||'#17181f'}" stroke-width="1.500" fill="none" stroke-linecap="round"/><ellipse cx="37" cy="48.500" rx="3" ry="1.700" fill="#e5735f" opacity=".32"/><ellipse cx="63" cy="48.500" rx="3" ry="1.700" fill="#e5735f" opacity=".32"/>`,
     mono:`<ellipse cx="41.500" cy="41.500" rx="2.300" ry="2.600" fill="#17181f"/><ellipse cx="58.500" cy="41.500" rx="2.300" ry="2.600" fill="#17181f"/><circle cx="42.200" cy="40.700" r=".7" fill="#fff"/><circle cx="59.200" cy="40.700" r=".7" fill="#fff"/><path d="M36.500 35.800q5-2.800 9.500-.4M54 35q4.500-2 9.500 1" stroke="#17181f" stroke-width="1.900" fill="none" stroke-linecap="round"/><circle cx="58.500" cy="41.500" r="7.800" fill="#fff" fill-opacity=".3" stroke="url(#gGold)" stroke-width="1.900"/><path d="M54.500 38.500l3-2" ${glint} fill="none"/><path d="M66.200 43.500Q71.500 55 67.500 69" stroke="#c9a45c" stroke-width="1.100" fill="none"/>`}[o.gl];
-  const hairB=o.hair==='bob'?`<path d="M25.500 44C22.500 13 77.500 13 74.500 44L76 63.500Q68 68.500 62 62L62 40H38L38 62Q32 68.500 24 63.500Z" fill="${o.hcol}"/><path d="M62 40h12.500l1.500 23.500Q68 68.500 62 62Z" fill="#000" opacity=".22"/>`:'';
+  const hairB=o.hair==='bob'?`<path d="M25.500 44C22.500 13 77.500 13 74.500 44L76 63.500Q68 68.500 62 62L62 40H38L38 62Q32 68.500 24 63.500Z" fill="${o.hcol}"/><path d="M62 40h12.500l1.500 23.500Q68 68.500 62 62Z" fill="#000" opacity=".22"/>`
+    :o.hair==='long'?`<path d="M26 42C22 10 78 10 74 42C74.500 58 80 70 81 84Q72 90 62 84L62 40H38L38 84Q28 90 19 84C20 70 25.500 58 26 42Z" fill="${o.hcol}"/><path d="M62 40H74C74.500 58 80 70 81 84Q72 90 62 84Z" fill="#000" opacity=".2"/>`
+    :o.hair==='bun'?`<circle cx="50" cy="11" r="8" fill="${o.hcol}"/><path d="M50 3a8 8 0 0 1 0 16q5-8 0-16z" fill="#000" opacity=".2"/><path d="M29.500 42C26 12 74 12 70.500 42L69 50H31Z" fill="${o.hcol}"/><path d="M43.500 14.500Q50 18 56.500 14.500" stroke="url(#gGold)" stroke-width="2.600" fill="none" stroke-linecap="round"/>`
+    :o.hair==='pony'?`<path d="M66 18C84 16 92 32 87 50C85 60 88 66 91 71C80 72 74 64 75 52C76 42 73 34 66 32Z" fill="${o.hcol}"/><path d="M74 22C82 30 82 44 79 54C78 62 82 68 91 71C80 72 74 64 75 52C76 42 73 34 66 32Z" fill="#000" opacity=".2"/><path d="M29.500 42C26 12 74 12 70.500 42L69 48H31Z" fill="${o.hcol}"/>`:'';
   const hairF=o.hair==='bob'?`<path d="M31.500 41C31 34 33 29.500 37.500 27.500L37 44Q34.200 51 33.600 58.500 30.800 50 31.500 41Z" fill="${o.hcol}"/><path d="M68.500 41C69 34 67 29.500 62.500 27.500L63 44Q65.800 51 66.400 58.500 69.200 50 68.500 41Z" fill="${o.hcol}"/><path d="M34.200 32.500Q33 40 33.800 49" stroke="#fff" stroke-opacity=".22" stroke-width="1.200" fill="none" stroke-linecap="round"/>`
+    :o.hair==='long'||o.hair==='bun'||o.hair==='pony'?`<path d="M31.200 41C29 20 38 12.500 50 12.500C62 12.500 71 20 68.800 41C67.500 34 64.500 30 59.500 26.500C52 32 41 33.500 34.800 32.500C33 35 31.800 38 31.200 41Z" fill="${o.hcol}"/><path d="M59.500 26.500C57 21 57 17 59 14C67 17.500 70.500 26 68.800 41C67.500 34 64.500 30 59.500 26.500Z" fill="#000" opacity=".18"/><path d="M36.500 24Q40 17.500 47 16" stroke="#fff" stroke-opacity=".3" stroke-width="1.800" fill="none" stroke-linecap="round"/>`
+    :o.hair==='slick'?`<path d="M30.800 41C28 21 35 9.500 50 9C66 8.500 72.500 21 69.200 41C68 35 66.500 31 63 27.500C55 29.500 46 28 40.500 23.500C38.500 28 34.500 30 33.500 33.500Q32 37 30.800 41Z" fill="${o.hcol}"/><path d="M63 27.500C62 20 60 14.500 55 9.500C68 10.500 72 22 69.200 41C68 35 66.500 31 63 27.500Z" fill="#000" opacity=".2"/><path d="M37 19Q42 13 50 12.800" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round"/>`
     :o.hair==='short'?`<path d="M31.500 41C31.400 34 33 29.500 36.500 27.200L36.200 36.500 33.400 43.500ZM68.500 41C68.600 34 67 29.500 63.500 27.200L63.800 36.500 66.600 43.500Z" fill="${o.hcol}"/>`:'';
   return `${hairB}
 <path d="M3 104C3 82 21 72 39 68L50 76 61 68C79 72 97 82 97 104Z" fill="${C}"/><path d="M50 76 61 68C79 72 97 82 97 104H50Z" fill="#000" opacity=".2"/><path d="M14 104C14 90 20 80 30 74" stroke="#fff" stroke-opacity=".14" stroke-width="1.600" fill="none" stroke-linecap="round"/>
@@ -48,8 +55,11 @@ ${o.stache?'<path d="M38.200 55.400C43 50.500 47.200 51.600 50 54.200C52.800 51.
 ${hairF}${gl}${hat}`;
 }
 const CLOOK={ying:LOOK.R[0],bao:LOOK.R[1],hu:LOOK.R[2],zhen:LOOK.R[3],tao:LOOK.B[0],ya:LOOK.B[1],ge:LOOK.B[2],she:LOOK.B[3]};
-const PL=[{hat:'fedora',hc:'gIvory',gl:'round',coat:'gSuit',hair:'short',hcol:'#2a2020'},{hat:'bowler',hc:'gCamel',gl:'bar',coat:'gCamel'},{hat:'panama',hc:'gHat',gl:'cat',hair:'bob',hcol:'#3a2418',lips:1,coat:'gSuit'},{hat:'cap',hc:'gIvory',gl:'mono',coat:'gIvory',skin:2}];
-const lookOf=(T,i)=>{const s=S&&S.seats&&S.seats[T]?S.seats[T][i]:null,c=castOf(s);return c?CLOOK[c.id]:s&&!s.ai?PL[i%4]:LOOK[T][i]||LOOK[T][0]};
+/* 玩家自己的形象：前四个男，后四个女 */
+const PL=[{hat:'fedora',hc:'gIvory',gl:'round',coat:'gSuit',hair:'short',hcol:'#2a2020'},{hat:'bowler',hc:'gCamel',gl:'bar',coat:'gCamel'},{gl:'eyes',hair:'slick',hcol:'#2b2024',coat:'gSuit'},{hat:'cap',hc:'gIvory',gl:'mono',coat:'gIvory',skin:2},
+  {hat:'panama',hc:'gHat',gl:'cat',hair:'bob',hcol:'#3a2418',lips:1,coat:'gSuit'},{gl:'lash',hair:'long',hcol:'#3b2320',lips:1,coat:'gCamel'},{gl:'round',hair:'bun',hcol:'#241d22',lips:1,coat:'gIvory',scarf:1},{gl:'lash',hair:'pony',hcol:'#7a3f22',lips:1,coat:'gSuit',skin:2}];
+const plOf=(s,i)=>PL[s.lk>=0&&s.lk<8?s.lk:i%4];
+const lookOf=(T,i)=>{const s=S&&S.seats&&S.seats[T]?S.seats[T][i]:null,c=castOf(s);return c?CLOOK[c.id]:s&&!s.ai?plOf(s,i):LOOK[T][i]||LOOK[T][0]};
 const face=(T,look,cls='')=>`<span class="av ${T} ${cls}"><svg viewBox="0 0 100 100" aria-hidden="true">${agent(look)}</svg></span>`;
 const avatar=(T,i,cls='')=>face(T,lookOf(T,i),cls);
 const seatIdx=(T,who)=>Math.max(0,S.seats[T].findIndex(s=>String(who).replace('（AI）','')===s.n));
@@ -186,7 +196,7 @@ function homeHTML(){
 function lobbyView(M,host){
   const n=S.seats.R.length,code=S.mp.code,hc=['R','B'].reduce((a,T)=>a+S.seats[T].filter(s=>!s.ai).length,0);
   const seat=(T,i)=>{const s=S.seats[T][i],mine=isMe(s),boss=!s.ai&&s.uid===S.mp.host,off=!s.ai&&!mine&&online(s.uid)===false;
-    return `<button type="button" class="seat ${T}${mine?' me':''}${s.ai?' ai':''}" data-act="sit" data-t="${T}" data-i="${i}" ${s.ai||(host&&!mine)?'':'disabled'}>${avatar(T,i)}<span><b>${esc(s.n)}</b><small>${s.ai?(M?'AI':'点这里坐下'):(mine?'你':'玩家')+(boss?' · 房主':'')+(off?' · 离线':'')}</small></span></button>`};
+    return `<button type="button" class="seat ${T}${mine?' me':''}${s.ai?' ai':''}" data-act="sit" data-t="${T}" data-i="${i}" ${s.ai||host||mine?'':'disabled'}>${avatar(T,i)}<span><b>${esc(s.n)}</b><small>${s.ai?(M?'AI':'点这里坐下'):(mine?'你 · 换形象':'玩家')+(boss?' · 房主':'')+(off?' · 离线':'')}</small></span></button>`};
   const col=T=>`<div class="tcol ${T}"><h3>${TN[T]}</h3>${S.seats[T].map((_,i)=>seat(T,i)).join('')}</div>`;
   return{team:'N',av:M?[M.T,M.i]:['R',0],title:`房间 ${esc(code)}`,sub:`${hc} 位玩家，${n*2-hc} 位 AI`,
     pane:`<div class="rcode"><span>房间号</span><b>${esc(code)}</b><button type="button" class="btn sm" data-act="copy-code">${ic('copy')}复制</button><claude-share hidden><button type="button" class="btn sm pri">${ic('share')}邀请</button></claude-share></div>
@@ -210,10 +220,12 @@ function pickView(){
   const sw=(lab,act,cur)=>`<div class="sw"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${['R','B'].map(T=>`<button type="button" class="${cur===T?'on '+T:''}" data-act="${act}" data-t="${T}" aria-pressed="${cur===T}">${TN[T]}</button>`).join('')}</div></div>`;
   const seat=(T,i)=>{const s=S.seats[T][i],c=castOf(s);
     return s.ai?`<button type="button" class="seat pk ${T}" data-act="cast" data-t="${T}" data-i="${i}" aria-label="${esc(s.n)}，${c?c.tag:'AI'}，点击换人">${avatar(T,i)}<span><b>${esc(s.n)}</b><small>${c?esc(c.tag):'AI'} · 换人</small>${c?`<em>${esc(c.d)}</em>`:''}</span></button>`
-      :`<div class="seat me ${T}">${avatar(T,i)}<span><b>${esc(s.n)}</b><small>你</small></span></div>`};
+      :`<button type="button" class="seat me ${T}" data-sheet="me" aria-label="${esc(s.n)}，你，点击换形象">${avatar(T,i)}<span><b>${esc(s.n)}</b><small>你 · 换形象</small></span></button>`};
+  const my=S.seats[M.T][M.i],lk=okLook(my.lk);
   const col=T=>`<div class="tcol ${T}"><h3>${TN[T]}<i>${T===M.T?'你的队伍':'对手'}</i></h3>${S.seats[T].map((_,i)=>seat(T,i)).join('')}</div>`;
   return{team:'N',av:[M.T,M.i],title:'挑选阵容',sub:'点一位特工可以换人',
     pane:`<div class="seg" role="group" aria-label="人数">${[4,6,8].map(k=>`<button type="button" class="${n*2===k?'on':''}" data-act="psize" data-n="${k}" aria-pressed="${n*2===k}">${k} 人场</button>`).join('')}</div>
+      <div class="mebar"><button type="button" data-sheet="me" aria-label="换形象">${avatar(M.T,M.i)}</button><input id="me-name" value="${my.n==='玩家'?'':esc(my.n)}" maxlength="8" autocomplete="off" enterkeyhint="done" placeholder="名字，默认“玩家”" aria-label="你的名字"><div class="seg" role="group" aria-label="形象">${[['男',0],['女',4]].map(([t,k])=>`<button type="button" class="${(lk>3)===(k>3)?'on':''}" data-act="look" data-n="${k}" aria-pressed="${(lk>3)===(k>3)}">${t}</button>`).join('')}</div></div>
       <div class="sws">${sw('我在','side',M.T)}${sw('先手','first',S.first)}</div>
       <div class="tables vs n${n}">${col('R')}${col('B')}<span class="vsb" aria-hidden="true">VS</span></div>
       ${modelBtn()}${errBox()}`,
@@ -287,7 +299,7 @@ let lastKey='',lastHTML='',lastHud='';
 function render(){
   const app=$('#app'),st=$('#stage');let html;
   if(S.stage==='setup'){app.className='home';html=homeHTML()}
-  else{const v=view(),h=hudHTML();app.className='play'+(app.style.height?' kb':'');if(h!==lastHud){$('#hud').innerHTML=h;lastHud=h}
+  else{const v=view(),h=hudHTML();app.className='play'+(S.stage==='pick'?' pick':'')+(app.style.height?' kb':'');if(h!==lastHud){$('#hud').innerHTML=h;lastHud=h}
     html=`<div class="band ${v.team}${v.you?' you':''}">${avatar(v.av[0],v.av[1])}<div class="bt" aria-live="polite"><h2>${v.title}</h2>${v.sub?`<p>${v.sub}</p>`:''}</div>${S.stage==='play'?'':`<button type="button" class="ib" data-sheet="tutorial" aria-label="游戏教程">${ic('help')}</button>`}${fsBtn()}<button type="button" class="ib" data-sheet="menu" aria-label="菜单">${ic('menu')}</button></div><div class="pane">${v.pane}</div>${v.bar?`<div class="bar">${v.bar}</div>`:''}`}
   const key=[S.gid,S.stage,S.step,S.turn,S.round,S.stage==='play'&&!!aiTask()].join(),ae=document.activeElement;
   /* 正在输入框里打字、画面又没换步骤时，先不重画，免得打断输入法 */
@@ -356,6 +368,8 @@ function sheetContent(){
   if(sheet==='cast'&&castAt&&S.stage==='pick'){const cur=castOf(S.seats[castAt.T][castAt.i]);
     const at=id=>{for(const T of ['R','B'])if(S.seats[T].some(x=>castOf(x)?.id===id))return T;return''};
     return['换一位特工',`<button type="button" class="btn" data-act="myseat">${ic('group')}我坐这个位置</button>${REMOTE&&INFO?`<label class="fld">AI 模型${mdSel(castAt.T+'-'+castAt.i,seatM(S.seats[castAt.T][castAt.i]),'AI 模型')}</label>`:''}<div class="castl">${CAST.map(c=>{const t=at(c.id),on=cur&&cur.id===c.id;return `<button type="button" class="ccard${on?' on':''}" data-act="cast-pick" data-id="${c.id}" aria-pressed="${!!on}">${face(castAt.T,CLOOK[c.id])}<span><b>${c.n}<i>${c.tag}</i></b><small>${c.d}</small>${t&&!on?`<em class="${t}">已在${TN[t]}，点了就对调</em>`:''}</span></button>`}).join('')}</div>`]}
+  if(sheet==='me'){const M=me();if(!M||(S.stage!=='pick'&&S.stage!=='lobby'))return['',''];const lk=okLook(S.seats[M.T][M.i].lk);
+    return['我的形象',[['男',0],['女',4]].map(([t,k])=>`<p class="sec">${t}</p><div class="looks">${[0,1,2,3].map(j=>`<button type="button" class="${lk===k+j?'on':''}" data-act="look" data-n="${k+j}" aria-label="${t}，第 ${j+1} 款" aria-pressed="${lk===k+j}">${face(M.T,PL[k+j])}</button>`).join('')}</div>`).join('')]}
   if(sheet==='models'&&REMOTE&&INFO)return['AI 模型',`<label class="fld">全部一起换${mdSel('all',S.opts.model||INFO.def,'全部 AI 的模型')}</label><p class="sec">单独指定</p><div class="mdls">${['R','B'].map(T=>S.seats[T].map((s,i)=>s.ai?`<label>${avatar(T,i)}<b>${esc(s.n)}</b>${mdSel(T+'-'+i,seatM(s),s.n+'的模型')}</label>`:'').join('')).join('')}</div>`];
   if(sheet==='code')return['需要访问码',`<div class="chatin"><input id="ac-code" autocomplete="off" maxlength="40" placeholder="访问码" aria-label="访问码"><button type="button" class="btn pri" data-act="access">进入</button></div>`];
   if(sheet==='settings')return['对局设置',settingsBody()];
@@ -399,10 +413,13 @@ document.addEventListener('click',async ev=>{
     arr.forEach((v,j)=>{if(v===n&&j!==i)arr[j]=0});arr[i]=arr[i]===n?0:n;saveLoc();return render()}
   const a=b.dataset.act;if(!a)return;const host=isBoss(),mp=!!S.mp,p=()=>{const x=loc().pick;return x.every(Boolean)?x.slice():null};
   /* 管理操作：单人和 artifact 房主在本机执行，连着服务器就发过去 */
+  if(a==='go')flushName();
   if(['start','watch','go','reroll','dealt','ff','hold-go','hold-wait','retry','guess','again','mp-start'].includes(a))return cmd(a);
   if(a==='psize'||a==='size')return a==='size'?cmd('opt',{k:'size',v:+b.dataset.n}):cmd(a,{n:+b.dataset.n});
   if(a==='cast'){if(S.stage!=='pick')return;castAt={T:b.dataset.t,i:+b.dataset.i};return openSheet('cast')}
   if(a==='first')return cmd('first',{T:b.dataset.t});
+  /* 选好形象先记在本机；页面上的「男／女」只在换性别时才动，免得把细选过的那款冲掉 */
+  if(a==='look'){const n=+b.dataset.n,M=me(),was=M?okLook(S.seats[M.T][M.i].lk):0;if(sheet!=='me'&&(was>3)===(n>3))return;try{localStorage.setItem(LOOKK,n)}catch(e){}cmd2('me',{lk:n});if(sheet==='me'){sheet=null;renderSheet()}return}
   if(a==='side'){const M=me(),T=b.dataset.t;return M&&M.T!==T?cmd('myseat',{T,i:M.i}):undefined}
   if(a==='myseat'){if(!castAt)return;cmd('myseat',{...castAt});sheet=null;return renderSheet()}
   if(a==='cast-pick'){if(!castAt)return;cmd('cast',{...castAt,id:b.dataset.id});sheet=null;return renderSheet()}
@@ -425,13 +442,19 @@ document.addEventListener('click',async ev=>{
   if(a==='join-room'){const code=($('#mp-code')?.value||'').replace(/\D/g,'');if(code.length!==4)return toast('房间号是 4 位数字');return joinRoom(code,readName())}
   if(a==='leave')return leaveRoom();
   if(a==='sit'){const d={T:b.dataset.t,i:+b.dataset.i},s=S.seats[d.T][d.i];
-    if(s.ai){const M=me(),n=M?S.seats[M.T][M.i].n:myName();return!host&&!REMOTE?sendAct({t:'sit',...d,n}):cmd('sit',{...d,n})}
+    if(isMe(s))return openSheet('me');
+    if(s.ai){const M=me(),n=M?S.seats[M.T][M.i].n:myName(),lk=M?okLook(S.seats[M.T][M.i].lk):myLook();return!host&&!REMOTE?sendAct({t:'sit',...d,n,lk}):cmd('sit',{...d,n,lk})}
     if(host&&!isMe(s)){if(armKick!==s.uid){armKick=s.uid;return toast(`再点一次，请 ${s.n} 离座`)}armKick=null;return cmd('sit',d)}
     return}
   if(a==='kick'){cmd('kick',{T:b.dataset.t,i:+b.dataset.i});sheet=null;return renderSheet()}
 });
+/* 名字边打边存，停下来再告诉牌桌；打字时页面不重画 */
+let nameT=0;
+const cmd2=(a,d)=>S.mp&&!REMOTE&&!isHost()?sendAct({t:a,...d}):cmd(a,d);
+function flushName(){if(!nameT)return;clearTimeout(nameT);nameT=0;cmd2('me',{n:myName()})}
 document.addEventListener('input',ev=>{
   const t=ev.target;
+  if(t.id==='me-name'){try{localStorage.setItem(NAME,t.value.trim().slice(0,8))}catch(e){}const b=$('.seat.me b');if(b)b.textContent=ownName(t.value);clearTimeout(nameT);nameT=setTimeout(flushName,350);return}
   if(t.dataset.clue){loc().draft[+t.dataset.clue]=t.value;return saveLoc()}
   if(t.id==='chat-in'){loc().chat=t.value;return}
   if(t.id==='mp-name'||t.id==='my-name'){try{localStorage.setItem(NAME,t.value.trim().slice(0,8))}catch(e){}return}
@@ -443,11 +466,12 @@ document.addEventListener('change',ev=>{
   if(t.dataset.model){if(t.dataset.model==='all')return cmd('model',{m:t.value});const[T,i]=t.dataset.model.split('-');return cmd('model',{m:t.value,T,i:+i})}
   if(t.dataset.seat)render();
 });
-document.addEventListener('focusout',ev=>{if(ev.target.dataset&&ev.target.dataset.clue)setTimeout(render,0)});
+document.addEventListener('focusout',ev=>{if(ev.target.id==='me-name')setTimeout(render,250);if(ev.target.dataset&&ev.target.dataset.clue)setTimeout(render,0)});
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&sheet){sheet=null;return renderSheet()}
   if(sheet==='tutorial'&&(ev.key==='ArrowRight'||ev.key==='ArrowLeft'))return tutGo(ev.key==='ArrowRight'?1:-1);
   if(ev.key!=='Enter'||ev.isComposing)return;
+  if(ev.target.id==='me-name'){ev.preventDefault();return ev.target.blur()}
   if(ev.target.id==='chat-in'){ev.preventDefault();return $('[data-act=chat]')?.click()}
   if(ev.target.id==='ac-code'){ev.preventDefault();return $('[data-act=access]')?.click()}
   if(ev.target.id==='mp-code'){ev.preventDefault();return $('[data-act=join-room]')?.click()}

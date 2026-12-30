@@ -9,7 +9,7 @@ const wsSend=m=>{if(ws&&ws.readyState===1&&sentHello){ws.send(JSON.stringify(m))
 function cmd(a,d){
   if(REMOTE&&S.stage==='setup'){
     if(a==='opt'){command(a,d,myUid);lsSet(OPTS,S.opts);return}
-    if(a==='start'||a==='watch')return wsSend({t:'solo',watch:a==='watch',n:soloName(),opts:S.opts})}
+    if(a==='start'||a==='watch')return wsSend({t:'solo',watch:a==='watch',n:soloName(),lk:myLook(),opts:S.opts})}
   if(REMOTE)return wsSend({t:'cmd',a,d:d||{}});if(isHost())return command(a,d,myUid)
 }
 function remoteHome(){dropRoom();sheet=null;S=fresh(null,S.opts);renderSheet();render()}
@@ -42,7 +42,7 @@ function wsMsg(m){
     const first=m.full&&(!R||R.code!==m.code);
     if(first){dropRoom();R={code:m.code,host:false,un:[],t0:Date.now(),on:m.on||null};L={k:''};if(sheet){sheet=null;renderSheet()}}
     S=x;PEND.k='';
-    if(stepKey()!==k){if(['settings','cast','models'].includes(sheet)){sheet=null;renderSheet()}closeStale();$('#toast').textContent='';toStage()}
+    if(stepKey()!==k){if(['settings','cast','models','me'].includes(sheet)){sheet=null;renderSheet()}closeStale();$('#toast').textContent='';toStage()}
     else if(sheet==='models')renderSheet();
     /* 对手说话时只改那一个气泡，别整页重画 */
     if(stepKey()===k&&m.d.cur&&Object.keys(m.d).length===1&&old.cur&&typed(old.cur,S.cur))return;

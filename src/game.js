@@ -31,12 +31,16 @@ const castOf=s=>s&&s.ai?CASTBY[s.ch]||CAST.find(c=>c.n===s.n)||null:null;
 const persona=s=>{const c=castOf(s);return c?`你的人设：${c.tag}。${c.v}。说话要带着这个性格，但不要自我介绍，也不要每句都刻意表演。`:''};
 const quip=(s,k)=>{const c=castOf(s);return c?c.say[k][S.round%2]:''};
 const soloName=()=>{try{return localStorage.getItem(NAME)||'玩家'}catch(e){return'玩家'}};
+/* 玩家自己的形象编号（0–7），只存在自己的浏览器里，入座时带上 */
+const LOOKK='jiema4-look',okLook=v=>Number.isInteger(+v)&&+v>=0&&+v<8?+v:0,myLook=()=>{try{return okLook(localStorage.getItem(LOOKK)||0)}catch(e){return 0}};
+/* 单人局里自己的名字：不填就叫玩家；和特工重名时加个尾巴，免得两个人对不上号 */
+const ownName=n=>{n=String(n||'').replace(/[（）()]/g,'').trim().slice(0,8)||'玩家';return CAST.some(c=>c.n===n)?n+'本人':n};
 /* 给空座位安排一位还没上场的特工 */
 function fillAI(seats){
   const used=new Set();['R','B'].forEach(T=>seats[T].forEach(x=>{const c=castOf(x);if(c)used.add(c.id)}));
   ['R','B'].forEach(T=>seats[T].forEach((x,i)=>{if(x&&x.ai&&!x.n){const id=DEF[T].concat(DEF[OPP[T]]).find(k=>!used.has(k));used.add(id);seats[T][i]={n:CASTBY[id].n,ai:true,ch:id}}}));
   return seats}
-function mkSeats(size,old,room){const n=size/2,mk=T=>Array.from({length:n},(_,i)=>(old&&old[T]&&old[T][i])||(!room&&T==='R'&&i===0?{n:soloName(),ai:false}:{ai:true}));return fillAI({R:mk('R'),B:mk('B')})}
+function mkSeats(size,old,room){const n=size/2,mk=T=>Array.from({length:n},(_,i)=>(old&&old[T]&&old[T][i])||(!room&&T==='R'&&i===0?{n:ownName(soloName()),ai:false,lk:myLook()}:{ai:true}));return fillAI({R:mk('R'),B:mk('B')})}
 function fresh(seats,opts){
   opts=opts||{first:'both',end:'round',max:8,ai:'high',mv:2,size:4};
   return{v:1,stage:'setup',seats:seats||mkSeats(opts.size||4),opts,

@@ -61,7 +61,7 @@ wss.on('connection', (ws, q) => {
     if (m.t === 'join') {
       const r = rooms.get(String(m.code)); if (!r || !r.g.S.mp) return say(`没找到房间 ${String(m.code).replace(/\D/g, '').slice(0, 4)}`);
       if (r.members.size >= 24 && !r.members.has(me.uid)) return say('房间满了');
-      if (me.room !== r) { quit(me); me.room = r; } return r.join(me.uid, m.n);
+      if (me.room !== r) { quit(me); me.room = r; } return r.join(me.uid, m.n, m.lk);
     }
     if (m.t === 'solo' || m.t === 'create') {
       if (!ai.usable().length) return say('服务器还没有配置 AI 密钥');

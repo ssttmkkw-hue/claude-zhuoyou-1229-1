@@ -119,7 +119,7 @@ function leaveRoom(){
   closeRoom(R.host?'房间已解散':'已离开房间');
 }
 async function createRoom(size,name){
-  if(REMOTE)return wsSend({t:'create',size,n:name,opts:S.opts});
+  if(REMOTE)return wsSend({t:'create',size,n:name,lk:myLook(),opts:S.opts});
   if(net!=='ok')return toast(netWhy());
   if(sampleState!=='ok')return toast('这里连不上 AI，没法当房主');
   let code,ok=false;
@@ -130,13 +130,13 @@ async function createRoom(size,name){
   }
   if(!ok)return toast('房间号都被占了，再点一次');
   const x=fresh(mkSeats(size,null,true),{...S.opts,size});
-  x.stage='lobby';x.mp={code,host:myUid};x.seen={};x.seats.R[0]={n:uniqName(name,myUid),ai:false,uid:myUid};
+  x.stage='lobby';x.mp={code,host:myUid};x.seen={};x.seats.R[0]={n:uniqName(name,myUid),ai:false,uid:myUid,lk:myLook()};
   try{await db.doc('rooms/'+code).set({v:1,host:myUid,rev:0,at:Date.now(),json:JSON.stringify(x)})}
   catch(e){return toast(e&&e.code==='invalid_argument'?'你在这个页面没有开房间的权限，请页面主人来开':'创建失败，稍后再试')}
   enterRoom(code,true,x);
 }
 async function joinRoom(code,name,quiet){
-  if(REMOTE)return wsSend({t:'join',code,n:name});
+  if(REMOTE)return wsSend({t:'join',code,n:name,lk:myLook()});
   if(net!=='ok')return quiet?null:toast(netWhy());
   let snap;try{snap=await db.doc('rooms/'+code).get()}catch(e){return quiet?null:toast('连不上房间服务，稍后再试')}
   if(!snap.exists){if(quiet){try{localStorage.removeItem(ROOM)}catch(e){}return}return toast(`没找到房间 ${code}`)}
@@ -146,7 +146,7 @@ async function joinRoom(code,name,quiet){
   if(host){let l=null;try{l=JSON.parse(localStorage.getItem(ROOMSAVE))}catch(e){}
     if(l&&l.v===1&&l.mp&&l.mp.code===code&&(l.gid!==x.gid||(l.rev||0)>=(x.rev||0)))x=l}
   enterRoom(code,host,x);
-  if(!host&&!me()&&S.stage==='lobby')sendAct({t:'sit',n:name||myName()});
+  if(!host&&!me()&&S.stage==='lobby')sendAct({t:'sit',n:name||myName(),lk:myLook()});
   else if(!host&&!me())toast('对局已经开始，你先旁观');
 }
 async function netBoot(){

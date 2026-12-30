@@ -12,7 +12,7 @@ const seatIdx=(T,who)=>Math.max(0,S.seats[T].findIndex(s=>String(who).replace('�
 `;
 const TAIL = `
 ({get S(){return S},set S(v){S=v},ai(f){sample=f;sampleState=f?'ok':'none'},stop(){S.gid='x';S.stage='setup'},
-  command,remoteAct,watchdog,runAI,seatPlayer,unseat,uniqName,fresh,mkSeats,seatOf,okOpts(o){const x={...fresh(null,null).opts};for(const k in OPTV){const v=k==='max'||k==='size'?+(o||{})[k]:(o||{})[k];if(OPTV[k].includes(v))x[k]=v}return x},
+  command,remoteAct,watchdog,runAI,seatPlayer,unseat,uniqName,okLook,fresh,mkSeats,seatOf,okOpts(o){const x={...fresh(null,null).opts};for(const k in OPTV){const v=k==='max'||k==='size'?+(o||{})[k]:(o||{})[k];if(OPTV[k].includes(v))x[k]=v}return x},
   solo(a){const M=me();if(M)applyAct(M,a)}})`;
 const code = new vm.Script(STUB + src('game.js') + '\n' + src('room.js') + '\n' + TAIL, { filename: 'jiema-rules.js' });
 const PACE = process.env.PACE === undefined ? undefined : +process.env.PACE;
@@ -44,17 +44,17 @@ class Room {
   toast(uid, m) { if (uid) this.send(uid, { t: 'toast', m }); else this.members.forEach(u => this.send(u, { t: 'toast', m })); }
   options(o) { const x = this.g.okOpts(o), m = o && o.model; if (ai.usable().includes(m)) x.model = m; return x; }
 
-  openSolo(d) { this.g.S = this.g.fresh(null, this.options(d.opts)); this.run(this.owner, () => this.g.command(d.watch ? 'watch' : 'start', { n: name(d.n) }, this.owner)); this.push(); }
+  openSolo(d) { this.g.S = this.g.fresh(null, this.options(d.opts)); this.run(this.owner, () => this.g.command(d.watch ? 'watch' : 'start', { n: name(d.n), lk: d.lk }, this.owner)); this.push(); }
   openTable(d) {
     const g = this.g, size = [4, 6, 8].includes(+d.size) ? +d.size : 4, o = { ...this.options(d.opts), size };
     const S = g.fresh(g.mkSeats(size, null, true), o);
     S.stage = 'lobby'; S.mp = { code: this.id, host: this.owner }; g.S = S;
-    S.seats.R[0] = { n: g.uniqName(name(d.n), this.owner), ai: false, uid: this.owner };
+    S.seats.R[0] = { n: g.uniqName(name(d.n), this.owner), ai: false, uid: this.owner, lk: g.okLook(d.lk) };
     this.push();
   }
-  join(uid, n) {
+  join(uid, n, lk) {
     this.members.add(uid);
-    if (this.g.S.stage === 'lobby') this.run(uid, () => this.g.seatPlayer(uid, { n: name(n) }));
+    if (this.g.S.stage === 'lobby') this.run(uid, () => this.g.seatPlayer(uid, { n: name(n), lk }));
     else if (!this.g.seatOf(uid)) setTimeout(() => this.toast(uid, '对局已经开始，你先旁观'), 50);
     this.push(); this.presence();
   }
