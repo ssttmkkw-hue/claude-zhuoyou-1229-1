@@ -8,7 +8,8 @@ const line = () => pick(A) + pick(B), known = new Map();
 
 function reply(p) {
   if (p.includes('{"g":[[')) { const n = +(p.match(/共 (\d+) 项/) || [])[1] || 1; return JSON.stringify({ g: Array.from({ length: n }, () => ['空气', '回忆', '周一']) }); }
-  if (p.includes('线索库，对手看不到')) return JSON.stringify({ danger: ['都很常见'], words: [1, 2, 3, 4].map(no => ({ no, c: Array.from({ length: 12 }, line), low: ['挺好的', '家里有', '街上有'] })) });
+  if (p.includes('准备话题库，对手看不到')) return JSON.stringify({ topics: Array.from({ length: 14 }, (_, i) => ({ t: '话题' + '甲乙丙丁戊己庚辛壬癸子丑寅卯'[i], a: Array.from({ length: 4 }, line) })) });
+  if (p.includes('话题配对。') || p.includes('话题猜词。')) { const n = +(p.match(/共 (\d+) 项/) || [])[1] || 1; return JSON.stringify({ r: Array.from({ length: n }, () => p.includes('猜词') ? ['空气', '回忆', '周一', '袜子'] : { n: [1, 2, 3, 4], sure: true }) }); }
   if (p.includes('你是') && p.includes('的加密者。\n本队密词')) {
     const c = p.match(/本次密码：(\d)-(\d)-(\d)/).slice(1).map(Number);
     const sets = Array.from({ length: 4 }, () => ({ clues: c.map(k => { const t = line(); known.set(t, k); return t; }), idea: '假 AI 随手写的' }));
