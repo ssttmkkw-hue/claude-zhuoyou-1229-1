@@ -8,7 +8,8 @@
     "build": "python3 src/build.py",
     "start": "node server/index.js",
     "dev": "AI_PROVIDER=mock node server/index.js",
-    "test": "node test/rules.js && node test/net.js"
+    "test": "node test/rules.js && node test/net.js",
+    "test:chaos": "node test/chaos.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

@@ -1,7 +1,7 @@
 /* ---------- 连接游戏服务器 ----------
    服务器跑规则和 AI，只把这个座位能看到的内容发下来。网页只负责显示和发操作。 */
 let INVITE=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4),ROOMNO=INVITE;
-let ws=null,wsTry=0,PEND={k:'',t:0},INFO=null,sentHello=false;
+let ws=null,wsTry=0,wsT=0,heard=0,PEND={k:'',t:0},INFO=null,sentHello=false;
 const TOKEN='jiema4-token',CODE='jiema4-access',OPTS='jiema4-opts';
 function token(){let t=lsGet(TOKEN,'');if(!/^[a-z0-9-]{20,60}$/.test(t)){t=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''));lsSet(TOKEN,t)}return t}
 const wsSend=m=>{if(ws&&ws.readyState===1&&sentHello){ws.send(JSON.stringify(m));return true}toast('正在连接服务器，请稍等');return false};
@@ -19,19 +19,27 @@ async function wsBoot(){
   try{const r=await fetch('/api/info',{cache:'no-store'});INFO=r.ok?await r.json():null;if(!INFO||INFO.game!=='jiema')return off()}catch(e){return off()}
   REMOTE=true;net='wait';sampleState='wait';S=fresh(null,{...S.opts,...lsGet(OPTS,{})});S.seats=mkSeats(S.opts.size);render();wsOpen();
 }
-function wsOpen(){
+function wsOpen(){clearTimeout(wsT);heard=Date.now();
   const c=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
   c.onopen=()=>{c.send(JSON.stringify({t:'hello',token:token(),code:lsGet(CODE,'')}));sentHello=true};
-  c.onmessage=e=>{if(c!==ws)return;let m;try{m=JSON.parse(e.data)}catch(x){return}wsMsg(m)};
+  c.onmessage=e=>{if(c!==ws)return;heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(x){return}wsMsg(m)};
   c.onclose=e=>{if(c!==ws)return;sentHello=false;if(e.code===4000){net='none';sampleState='none';toast('这局已在另一个页面打开');return render()}
     if(e.code===4001){net='code';render();return openSheet('code')}
     /* 掉线自动重连：0.8 秒起，最多 8 秒 */
-    if(net==='ok'||wsTry)toast('连接断开，正在重连…');net='wait';setTimeout(wsOpen,Math.min(8000,800*2**Math.min(wsTry++,4)));render()};
+    if(net==='ok'||wsTry)toast('连接断开，正在重连…');net='wait';wsT=setTimeout(wsOpen,Math.min(8000,800*2**Math.min(wsTry++,4)));render()};
 }
-document.addEventListener('visibilitychange',()=>{if(REMOTE&&!document.hidden&&ws&&ws.readyState>1&&net==='wait'){wsTry=0;wsOpen()}});
+/* 手机锁屏、切网之后，连接常常看着还在、其实已经断了，浏览器不会说。
+   所以自己定时问一声；太久没回音就换一条新连接。回到页面、网络恢复时马上查一次 */
+function wsRedo(){const c=ws;ws=null;wsTry=0;sentHello=false;if(net==='ok'){net='wait';toast('连接断开，正在重连…');render()}try{c&&c.close()}catch(e){}wsOpen()}
+function wsCheck(ms){if(!REMOTE||!ws||(net!=='ok'&&net!=='wait'))return;
+  if(ws.readyState>1)return wsRedo();if(ws.readyState!==1||!sentHello)return;
+  const c=ws,t=Date.now();try{c.send('{"t":"ping"}')}catch(e){}setTimeout(()=>{if(ws===c&&heard<t)wsRedo()},ms)}
+setInterval(()=>{if(!document.hidden){if(ws&&ws.readyState===0&&Date.now()-heard>12e3)return wsRedo();if(ws&&ws.readyState===1)wsCheck(6000)}},12e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wsCheck(2500)});
+addEventListener('online',()=>wsCheck(2500));addEventListener('pageshow',e=>{if(e.persisted)wsCheck(2500)});
 function wsMsg(m){
   if(m.t==='welcome'){myUid=m.uid;INFO=m.info;net='ok';wsTry=0;sampleState=INFO.models.some(x=>x.ok)?'ok':'none';$('#toast').textContent='';
-    if(!m.room&&S.stage!=='setup')remoteHome();if(sheet==='code'){sheet=null;renderSheet()}render();if(sheet==='mp')renderSheet();
+    if(!m.room&&S.stage!=='setup'){remoteHome();toast('刚才的房间已经不在了，可能是服务器重启过')}if(sheet==='code'){sheet=null;renderSheet()}render();if(sheet==='mp')renderSheet();
     /* 从邀请链接进来：直接打开「多人房间」并填好房间号 */
     if(INVITE&&!m.room)openSheet('mp');INVITE='';return}
   if(m.t==='toast')return toast(m.m);

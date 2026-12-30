@@ -54,6 +54,7 @@ wss.on('connection', (ws, q) => {
       return;
     }
     if (me.ws !== ws) return;
+    if (m.t === 'ping') return ws.send('{"t":"pong"}');
     const say = t => ws.send(JSON.stringify({ t: 'toast', m: t }));
     if (m.t === 'act') return me.room && me.room.act(me.uid, m.a);
     if (m.t === 'cmd') return me.room && me.room.cmd(me.uid, m.a, m.d);
@@ -82,5 +83,8 @@ setInterval(() => {
   sessions.forEach((s, k) => { if (!s.ws && !s.room && now - s.seen > IDLE) sessions.delete(k); });
 }, +(E.TICK_MS || 2000));
 setInterval(() => { const s = ai.stats(); if (s.calls) console.log('[ai] 今日', JSON.stringify(s), '房间', rooms.size); }, 10 * 60e3);
+/* 一桌出错只记下来，别把其他桌一起带倒 */
+process.on('uncaughtException', e => { if (e && ['EADDRINUSE', 'EACCES'].includes(e.code)) { console.error(e); process.exit(1); } console.error('[出错]', e); });
+process.on('unhandledRejection', e => console.error('[出错]', e));
 process.on('SIGTERM', () => { console.log('[ai] 今日', JSON.stringify(ai.stats())); wss.clients.forEach(c => c.close(1012)); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });
 server.listen(PORT, () => console.log(`截码对决 ${VERSION} 端口 ${PORT}，可用模型：${ai.usable().join('、') || '无（没有配置密钥）'}`));

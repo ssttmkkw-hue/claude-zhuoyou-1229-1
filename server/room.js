@@ -54,8 +54,9 @@ class Room {
   }
   join(uid, n, lk) {
     this.members.add(uid);
-    if (this.g.S.stage === 'lobby') this.run(uid, () => this.g.seatPlayer(uid, { n: name(n), lk }));
-    else if (!this.g.seatOf(uid)) setTimeout(() => this.toast(uid, '对局已经开始，你先旁观'), 50);
+    const had = this.g.seatOf(uid), play = this.g.S.stage !== 'lobby';
+    if (!play || !had) this.run(uid, () => this.g.seatPlayer(uid, { n: name(n), lk }));
+    if (play && !had) { const back = this.g.seatOf(uid); setTimeout(() => this.toast(uid, back ? '欢迎回来，还是原来的座位' : '对局已经开始，你先旁观'), 50); }
     this.push(); this.presence();
   }
   run(uid, f) { this.who = uid; try { f(); } catch (e) { console.error('[room]', this.id, e); } this.who = null; }

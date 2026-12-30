@@ -12,7 +12,7 @@ async function fsOff(){try{await(document.exitFullscreen||document.webkitExitFul
 /* 手机上开局、进房间时顺手进全屏；在菜单里关过就不再自动进 */
 const fsAuto=()=>fsTouch()&&lsGet(FSKEY,1)&&fsOn();
 /* 被返回手势退出来以后，横幅上出现一个恢复按钮 */
-const fsBtn=()=>fsTouch()&&fsCan()&&!fsEl()&&lsGet(FSKEY,1)?`<button type="button" class="ib" data-act="full" aria-label="全屏">${ic('full')}</button>`:'';
+const fsBtn=()=>fsTouch()&&fsCan()&&!fsEl()&&lsGet(FSKEY,1)?`<button type="button" class="ib fs" data-act="full" aria-label="全屏">${ic('full')}</button>`:'';
 const fsRow=row=>fsCan()?row('data-act="full"','','full',fsEl()?'退出全屏':'全屏'):'';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='full'){const on=!fsEl();lsSet(FSKEY,on?1:0);on?fsOn():fsOff();if(sheet==='menu'){sheet=null;renderSheet()}return}

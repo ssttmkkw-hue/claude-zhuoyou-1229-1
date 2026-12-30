@@ -14,7 +14,11 @@ function uniqName(n,uid){
 /* 入座和换座只在开局前有效；开局后进来的人旁观 */
 function seatPlayer(uid,a){
   const cur=seatOf(uid),nm=uniqName(a.n,uid);
-  if(S.stage!=='lobby'){return}
+  if(S.stage!=='lobby'){
+    /* 开局后只有离开过的人能坐回自己的位置（误点离开、掉线太久被换成 AI） */
+    const w=!cur&&(S.was||[]).find(x=>x.uid===uid),s=w&&S.seats[w.T][w.i];
+    if(s&&s.ai&&S.stage!=='over'){S.seats[w.T][w.i]={n:uniqName(w.n,uid),ai:false,uid,lk:w.lk};S.was=S.was.filter(x=>x!==w)}
+    return}
   let T=a.T,i=a.i;const free=(T,i)=>!!(S.seats[T]&&S.seats[T][i]&&S.seats[T][i].ai);
   if(!free(T,i)){
     if(cur){S.seats[cur.T][cur.i].n=nm;return}
@@ -26,6 +30,7 @@ function seatPlayer(uid,a){
 /* 离座：座位交还给 AI，对局中由 AI 接着打 */
 function unseat(seat){
   const s=S.seats[seat.T][seat.i];if(!s||s.ai)return;
+  if(S.stage!=='lobby'&&s.uid)S.was=(S.was||[]).filter(x=>x.uid!==s.uid&&!(x.T===seat.T&&x.i===seat.i)).concat({uid:s.uid,T:seat.T,i:seat.i,n:s.n,lk:s.lk});
   const nm=uniqName(AINAMES[seat.T][seat.i],s.uid);
   S.seats[seat.T][seat.i]={n:nm,ai:true};
   if(S.stage==='play')setTimeout(runAI,0);
