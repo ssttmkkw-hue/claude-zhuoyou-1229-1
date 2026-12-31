@@ -8,10 +8,12 @@ function migrate(){
   if(S.opts.mv!==2){if(S.opts.ai!=='quick')S.opts.ai='high';S.opts.mv=2}
   if(S.stage==='deal'&&new Set(S.words.R.concat(S.words.B).map(w=>w.length)).size>1)deal();
   const c=S.cur;if(!c)return;
+  /* 旧存档：解密、拦截还是前后两步 */
+  if(S.step==='decode'||S.step==='intercept')S.step='guess';if(typeof c.sub==='string')delete c.sub;if(S.mp)delete c.due;
   if(c.chat){if(!(c.talk&&c.talk.length))c.talk=c.chat;delete c.chat}
   ['talk','dtalk'].forEach(k=>{if(c[k])c[k]=c[k].filter(m=>m.text).map(m=>{delete m.p;if(m.i==null){m.ai=/（AI）$/.test(m.who)?1:0;m.i=seatIdx(m.team,m.who)}return m})});
   if(c.draft||c.pd||c.pi){
-    if(S.stage==='play'){L={k:stepKey(),draft:c.draft||['','',''],pick:(S.step==='decode'?c.pd:c.pi)||[0,0,0],chat:c.chatDraft||''};saveLoc()}
+    if(S.stage==='play'){L={k:stepKey(),draft:c.draft||['','',''],pick:(c.pd||c.pi)||[0,0,0],chat:c.chatDraft||''};saveLoc()}
     delete c.draft;delete c.pd;delete c.pi;delete c.chatDraft}
 }
 function loadSolo(d){

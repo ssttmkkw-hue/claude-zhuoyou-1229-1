@@ -2,9 +2,9 @@
    房主的设备保存并推进整局对局（也只有它调用 AI），把状态写进 rooms/<房间号>，所有人订阅这份状态。
    其他玩家的操作放在一个小队列里，通过「在场状态」和 acts/<自己的账号> 两条路交给房主，房主按编号去重后执行。
    两队密词都在房间状态里，只是各自的页面不显示对方的：这是朋友局，不防拆页面偷看。 */
-let outQ=[],lastSent=0,actBusy=false,actDirty=false,pushing=false,pushDirty=false,pushGap=400,lastPush=0;
+let outQ=[],lastSent=0,lastHard=0,actBusy=false,actDirty=false,pushing=false,pushDirty=false,pushGap=400,lastPush=0;
 const myName=()=>{try{return localStorage.getItem(NAME)||''}catch(e){return''}};
-const pend=()=>REMOTE?PEND.k===stepKey()&&Date.now()-PEND.t<4000:!!S.mp&&!isHost()&&lastSent>((S.seen||{})[myUid]||0);
+const pend=()=>REMOTE?PEND.k===stepKey()&&Date.now()-PEND.t<4000:!!S.mp&&!isHost()&&lastHard>((S.seen||{})[myUid]||0);
 const netWhy=()=>net==='wait'?'还在连接房间服务，稍等几秒再试':'这里用不了多人房间：需要登录 Claude，并在 Claude 里打开这个页面';
 /* 某个账号现在是否开着这个房间。连不上「在场状态」时返回 null，表示不知道 */
 function online(uid){
@@ -33,9 +33,10 @@ async function pump(){
 
 /* 其他玩家：把操作交给房主 */
 function sendAct(a){
-  if(REMOTE){PEND={k:stepKey(),t:Date.now()};wsSend({t:'act',a});if(a.t!=='say'&&a.t!=='ask'){render();setTimeout(render,4100)}return}
+  if(REMOTE){if(a.t==='pick'){if(ws&&ws.readyState===1&&sentHello)ws.send(JSON.stringify({t:'act',a}));return}
+    PEND={k:stepKey(),t:Date.now()};wsSend({t:'act',a});if(a.t!=='say'&&a.t!=='ask'){render();setTimeout(render,4100)}return}
   if(!R)return;
-  a.id=lastSent=Math.max(Date.now(),lastSent+1);outQ.push(a);outQ=outQ.slice(-5);publish();render();
+  a.id=lastSent=Math.max(Date.now(),lastSent+1);if(a.t==='pick')outQ=outQ.filter(x=>x.t!=='pick');else lastHard=a.id;outQ.push(a);outQ=outQ.slice(-5);publish();if(a.t==='pick')return;render();
   const id=a.id;setTimeout(()=>{if(R&&!R.host&&((S.seen||{})[myUid]||0)<id){toast('房主还没收到，可能不在线。等房主回来会自动补上。');render()}},9000);
 }
 function publish(){
@@ -71,6 +72,7 @@ function watchRoom(){
     if(R.host)return;
     let x=null;try{x=JSON.parse(snap.data().json)}catch(e){}
     if(!x||x.v!==1||!x.mp)return;
+    if(!(snap.metadata&&snap.metadata.fromCache)&&snap.data().at){const d=snap.data().at-Date.now();CLK=R.clk==null?d:Math.max(CLK,d);R.clk=1}
     if(S.mp&&S.gid===x.gid&&(S.rev||0)>=(x.rev||0))return;
     const k=S.mp?stepKey():'';S=x;
     if(stepKey()!==k){if(['settings'].includes(sheet)){sheet=null;renderSheet()}closeStale()}
@@ -161,5 +163,5 @@ async function netBoot(){
   if(net==='ok'&&r&&r.code)await joinRoom(String(r.code),myName(),true);
   if(sheet==='mp')renderSheet();
 }
-setInterval(()=>{if(S&&S.mp&&R&&R.host)watchdog()},3000);
+setInterval(()=>{if(S&&S.mp&&R&&R.host)watchdog()},1000);
 

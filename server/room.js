@@ -16,7 +16,8 @@ const TAIL = `
   solo(a){const M=me();if(M)applyAct(M,a)}})`;
 const code = new vm.Script(STUB + src('game.js') + '\n' + src('room.js') + '\n' + TAIL, { filename: 'jiema-rules.js' });
 const PACE = process.env.PACE === undefined ? undefined : +process.env.PACE;
-const LIMIT = { off: +(process.env.OFFLINE_MS || 20e3), encrypt: +(process.env.ENCRYPT_MS || 24e4), decode: +(process.env.GUESS_MS || 18e4), intercept: +(process.env.GUESS_MS || 18e4) };
+/* 不设就用规则里的默认时长（src/game.js 的 LIMIT） */
+const LIMIT = { off: +process.env.OFFLINE_MS || 0, encrypt: +process.env.ENCRYPT_MS || 0, guess: +process.env.GUESS_MS || 0, reveal: +process.env.REVEAL_MS || 0 };
 const HOST_MS = +(process.env.HOST_MS || 45e3);
 /* 每个人最近玩过的题组，免得连着抽到同一组。只记在内存里 */
 const memory = new Map();
@@ -61,7 +62,7 @@ class Room {
   }
   run(uid, f) { this.who = uid; try { f(); } catch (e) { console.error('[room]', this.id, e); } this.who = null; }
   act(uid, a) {
-    if (!a || typeof a !== 'object' || !['next', 'encrypt', 'guess', 'say', 'ask'].includes(a.t)) return;
+    if (!a || typeof a !== 'object' || !['next', 'encrypt', 'guess', 'say', 'ask', 'pick'].includes(a.t)) return;
     this.run(uid, () => (this.g.S.mp ? this.g.remoteAct(uid, a) : uid === this.owner && this.g.solo(a)));
   }
   cmd(uid, a, d) { if (!this.g.S.mp && uid !== this.owner) return; this.run(uid, () => this.g.command(String(a), d && typeof d === 'object' ? { ...d, ...(d.n !== undefined && typeof d.n !== 'number' ? { n: name(d.n) } : {}) } : {}, uid)); }
@@ -106,7 +107,7 @@ class Room {
     for (const k in now) if (full || old[k] !== now[k]) { d[k] = v[k]; n++; }
     if (!n) return;
     this.sent.set(uid, now);
-    this.send(uid, { t: 'up', code: this.id, full, d, ...(full ? { on: [...this.members].filter(u => this.isOn(u)) } : {}) });
+    this.send(uid, { t: 'up', code: this.id, now: Date.now(), full, d, ...(full ? { on: [...this.members].filter(u => this.isOn(u)) } : {}) });
   }
   close(msg) {
     if (this.dead) return;

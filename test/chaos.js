@@ -29,7 +29,7 @@ class P {
     const S = this.S, M = this.seat(); if (!M || S.stage !== 'play') return;
     const k = this.key(); if (this.did === k) return; const e = (S.round - 1) % S.seats[S.turn].length, act = a => { this.did = k; setTimeout(() => this.send({ t: 'act', a: { ...a, k } }), rnd(25)); };
     if (S.step === 'encrypt' && M.T === S.turn && M.i === e) { TRUE.set(k.replace(/\|\w+$/, ''), S.cur.code); act({ t: 'encrypt', clues: ['说来话长', '隔壁老张', '不好意思'] }); }
-    else if (S.step === 'decode' && M.T === S.turn && M.i !== e || S.step === 'intercept' && M.T !== S.turn) act(rnd(3) ? { t: 'guess', code: S.step === 'decode' && rnd(20) && TRUE.get(k.replace(/\|\w+$/, '')) || [[1, 2, 3], [4, 3, 1], [2, 4, 1], [3, 1, 4]][rnd(4)] } : { t: 'say', text: '我再想想', pick: [1, 2, 3] });
+    else if (S.step === 'guess' && (M.T === S.turn ? M.i !== e && !S.cur.dn.decode : S.round > 1 && !S.cur.dn.intercept)) act(rnd(3) ? { t: 'guess', code: M.T === S.turn && rnd(20) && TRUE.get(k.replace(/\|\w+$/, '')) || [[1, 2, 3], [4, 3, 1], [2, 4, 1], [3, 1, 4]][rnd(4)] } : { t: 'say', text: '我再想想', pick: [1, 2, 3] });
     else if (S.step === 'reveal') act({ t: 'next' });
   }
 }

@@ -40,13 +40,17 @@ class Bot {
     if (c && S.step !== 'reveal') {
       const enc = M && M.T === S.turn && M.i === (S.round - 1) % S.seats[S.turn].length;
       if (!enc) assert(!c.code, '提前看到了密码'); assert(!c.dec && !c.int, '提前看到了猜测'); assert(!c.note);
+      if (S.step === 'guess' && M) {
+        const own = M.T === S.turn, can = S.round > 1 || S.opts.first === 'none'; assert(!Object.keys(c.pk || {}).some(t => t !== M.T), '看到了对方正在选的号');
+        if (own ? !enc && !c.dn.decode : can && !c.dn.intercept) assert(!((own ? c.talk : c.dtalk) || []).length, '自己还没交，就看到了对方的讨论');
+      }
     }
   }
   play() {
     const S = this.S, M = this.seat(), c = S.cur; if (!M || S.stage !== 'play') return;
     const k = this.key() + (c.rdy || []).includes(this.uid); if (this.did === k) return; const n = S.seats[S.turn].length, e = (S.round - 1) % n;
     if (S.step === 'encrypt' && M.T === S.turn && M.i === e) { this.did = k; this.act({ t: 'encrypt', clues: ['说来话长', '隔壁老张', '不好意思'] }); }
-    if (S.step === 'decode' && M.T === S.turn && M.i !== e || S.step === 'intercept' && M.T !== S.turn) { this.did = k; this.act({ t: 'guess', code: crypto.randomInt(2) ? [1, 2, 3] : [4, 3, 1] }); }
+    if (S.step === 'guess' && (M.T === S.turn ? M.i !== e && !c.dn.decode : (S.round > 1 || S.opts.first === 'none') && !c.dn.intercept)) { this.did = k; this.act({ t: 'guess', code: crypto.randomInt(2) ? [1, 2, 3] : [4, 3, 1] }); }
     if (S.step === 'reveal') { this.did = k; if (S.mp) this.act({ t: 'next' }); else this.cmd('next'); }
   }
 }
@@ -79,6 +83,25 @@ const pass = t => console.log('  通过 ' + t);
     await until(() => b.S.mp.host === b.uid, '换房主', 8000); pass('房主掉线后自动换房主');
     await until(() => b.S.stage === 'over', '掉线的人由 AI 代打到结束', 40000); words[b.S.gid] = b.S.words; pass('掉线玩家由 AI 代打，对局没有卡住');
     leaks([h, b], words);
+
+    /* 2b 倒计时：两队同时猜，同队共用一份答案；到点自动交、自动写、自动进下一步 */
+    const q = await serve(3124, { ENCRYPT_MS: '1500', GUESS_MS: '1500', REVEAL_MS: '900' });
+    try {
+      const t = []; for (const n of ['子', '丑', '寅', '卯', '辰', '巳']) t.push(Object.assign(await new Bot(3124, n).open(), { auto: false }));
+      const z = t[0]; z.send({ t: 'create', size: 6, n: '子', opts: { first: 'none' } }); await until(() => z.S && z.S.mp, '开房');
+      for (const x of t.slice(1)) { x.send({ t: 'join', code: z.room, n: x.n }); await until(() => x.S && x.seat(), '入座'); }
+      z.cmd('mp-start'); await until(() => z.S.stage === 'deal', '发词'); z.cmd('dealt'); await until(() => t.every(x => x.S.stage === 'play'), '开打');
+      const at = (T, i) => t.find(x => x.seat().T === T && x.seat().i === i), T = z.S.turn, O = T === 'R' ? 'B' : 'R';
+      assert(z.S.cur.due > Date.now() - 100, '没有倒计时'); await until(() => z.S.step === 'guess', '写线索超时由 AI 代写', 6000);
+      at(T, 1).act({ t: 'pick', v: [1, 2, 0] }); at(T, 2).act({ t: 'guess', code: [9, 9, 9] }); await until(() => at(T, 2).S.cur.pk && at(T, 2).S.cur.pk[T].v.join() === '1,2,0', '同队看到选号');
+      at(O, 0).act({ t: 'pick', v: [4, 3, 2] }); at(T, 0).act({ t: 'guess', code: [1, 2, 3] }); await sleep(80); assert(!z.S.cur.dn.decode, '加密的人不能替队友交');
+      at(T, 2).act({ t: 'guess', code: [2, 1, 4] }); await until(() => z.S.cur.dn && z.S.cur.dn.decode && !z.S.cur.dn.intercept, '先交的等另一队'); assert.equal(z.S.step, 'guess');
+      at(T, 1).act({ t: 'guess', code: [3, 1, 4] }); await until(() => z.S.step === 'reveal', '到点自动交选好的答案', 5000);
+      assert.equal(z.S.cur.dec.join(), '2,1,4', '交过以后不能再改'); assert.equal(z.S.cur.int.join(), '4,3,2'); const r = z.S.turn;
+      await until(() => z.S.step === 'encrypt' && z.S.turn !== r, '没人点也自动进下一步', 5000); await until(() => z.S.step === 'reveal', '全程没人动也走得完', 9000);
+      const t0 = Date.now(); t.forEach(x => x.act({ t: 'next' })); await until(() => z.S.step !== 'reveal' || z.S.stage === 'over', '都点了就提前'); assert(Date.now() - t0 < 600);
+      pass('两队同时猜、共用答案、倒计时到点自动推进'); assert(!/\[room\]|\[出错\]|Error/.test(q.log()), q.log());
+    } finally { q.stop(); }
 
     /* 3 单人 */
     const e = await new Bot(3121, '戊').open(); e.send({ t: 'solo', n: '<b>戊', opts: { size: 6, ai: 'quick', model: 'mock-2', max: 'x' } });

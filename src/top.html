@@ -136,6 +136,8 @@ input::placeholder{color:var(--mut);font-family:var(--sans);font-weight:400}
 .coderow::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:300px;height:230px;translate:-50% -50%;pointer-events:none;background:radial-gradient(closest-side,light-dark(rgba(255,250,232,.95),rgba(201,164,92,.2)),transparent)}
 .coderow .code{gap:12px}.coderow .dial{width:58px;height:72px;border-radius:14px;font-size:50px;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -4px 7px rgba(0,0,0,.6),0 0 0 1.5px var(--brass),0 14px 22px -10px rgba(40,28,6,.6)}
 .coderow.slim{display:flex;justify-content:center;gap:16px;padding-block:0;margin-block:0}.coderow.slim>span{letter-spacing:.1em;text-indent:0}.coderow.slim>span::before,.coderow.slim>span::after{display:none}.coderow.slim .code{gap:8px}.coderow.slim .dial{width:42px;height:50px;font-size:35px}
+.cd{font-variant-numeric:tabular-nums}.hm .cd{font-weight:800;font-size:15px;letter-spacing:.04em}.cd.hot{color:#d2301f!important;font-weight:900}.btn .cd.hot{color:inherit!important}
+.two{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}.two span{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line2);font-size:14px;font-weight:700}.two span.R{color:var(--red)}.two span.B{color:var(--blue)}.two b{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:500;color:var(--mut)}.two .ok b{color:var(--ok);font-weight:800}.two svg{width:16px;height:16px}
 .tele{flex:none;position:relative;margin-bottom:auto;padding:14px 14px 16px;display:grid;gap:8px;border-radius:18px;overflow:hidden;background:var(--grain),linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line2);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.08)),0 18px 30px -20px rgba(40,28,6,.55),0 2px 5px -2px rgba(40,28,6,.25)}
 .tele::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(115deg,var(--red) 0 14px,transparent 14px 22px,var(--blue) 22px 36px,transparent 36px 44px);opacity:.85}
 .tele .clu{gap:3px 10px;padding-top:4px}.tele .clu input{height:52px;padding:0 4px;border:0;border-bottom:1.5px solid var(--line2);border-radius:0;background:none;box-shadow:none;font-size:19px;letter-spacing:.04em;outline:none;transition:border-color .15s,background .15s}
@@ -155,13 +157,13 @@ input::placeholder{color:var(--mut);font-family:var(--sans);font-weight:400}
 /* 历史线索表 */
 .hg{flex:0 1 auto;min-height:62px;overflow-y:auto;background:var(--gP);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--sh)}
 .hr{display:grid;grid-template-columns:32px repeat(4,minmax(0,1fr))}.hr>i{font-style:normal;font-size:13px;color:var(--mut);display:grid;place-items:center;border-inline-end:1px solid var(--line)}
-.hr>span{padding:3px 4px;font-size:13px;line-height:1.3;text-align:center;overflow-wrap:anywhere;display:grid;place-items:center;min-height:25px}.hr>span+span{border-inline-start:1px dashed var(--line)}.hr:nth-child(n+3){border-top:1px solid var(--line)}
+.hr>span{padding:6px 4px;font-size:14px;line-height:1.3;text-align:center;overflow-wrap:anywhere;display:grid;place-items:center;min-height:34px}.hr>span+span{border-inline-start:1px dashed var(--line)}.hr+.hr:not(.hh+.hr){border-top:1px solid var(--line)}
 .hh{position:sticky;top:0;z-index:1;border-radius:11px 11px 0 0;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(246,230,182,.5)}.hh>i{border:0}
 .hg.R .hh{background:var(--deco),var(--gR)}.hg.B .hh{background:var(--deco),var(--gB)}
 .hg h4{padding:2px 3px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.15;min-height:30px;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .hg h4 b{font-family:var(--disp);font-size:22px;font-weight:400;color:var(--brass-hi)}.hg h4 span{overflow-wrap:anywhere}
 .hg p{padding:5px 7px;color:var(--mut);font-size:13px;text-align:center}
-.hg h4.hit{box-shadow:inset 0 0 0 2px var(--brass);border-radius:9px}.hg .dim{opacity:.5}
+.kwrow.top{flex:none;gap:8px;padding:2px}.kwrow.top .kw{padding:8px 2px 10px;font-size:17px;border-radius:14px}.kwrow.top .kw small{font-size:26px;margin-bottom:3px}.kwrow.al{position:relative;padding-inline-start:36px}.kwrow.al::before{content:"密\A 词";white-space:pre;position:absolute;inset:0 auto 0 0;width:32px;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.35;color:var(--mut)}.kwrow+.hg:not(:has(.hr+.hr)){min-height:0;flex:none}.hg .dim{opacity:.5}
 
 /* 选编号 */
 .pk{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--gP);border:1px solid var(--line2);border-radius:14px;padding:5px 6px 5px 8px;box-shadow:var(--hi),var(--sh)}
@@ -367,7 +369,7 @@ claude-share{display:block}claude-share[hidden]{display:none}.rcode claude-share
 .rc .dw small{display:none}.hg.old .hr:not(.hh):nth-last-child(n+2){display:none}.rv .slip{min-height:0;padding-block:3px}.rv{gap:5px}
 .pane{padding:8px 12px;gap:7px}.band{padding:5px 8px 5px 10px}.av{width:40px;height:40px}.band h2{font-size:17px}
 .btn{min-height:48px}.bar{padding-top:8px}.dial{height:40px;font-size:28px}.ctag,.clu input{height:42px;min-height:42px}
-.band p{display:none}.rc>small:not(.rqs){display:none}.rc{padding:6px 8px 8px;gap:5px 6px;grid-template-columns:auto auto;justify-content:center;align-items:center}.rc h3 i{display:none}.rc h3{order:1}.rc .stamp{order:2;white-space:nowrap;font-size:17px;padding-inline:8px}.rc .code{order:3;grid-column:1/-1}.rc small{order:4;grid-column:1/-1}.rqs .av{width:24px;height:24px}.pk{padding-block:3px}.nb{width:36px;height:36px}.chatin input{min-height:40px}.btn.sq{min-height:40px}.hr>span{padding-block:1px;min-height:22px}
+.band p{display:none}.rc>small:not(.rqs){display:none}.rc{padding:6px 8px 8px;gap:5px 6px;grid-template-columns:auto auto;justify-content:center;align-items:center}.rc h3 i{display:none}.rc h3{order:1}.rc .stamp{order:2;white-space:nowrap;font-size:17px;padding-inline:8px}.rc .code{order:3;grid-column:1/-1}.rc small{order:4;grid-column:1/-1}.rqs .av{width:24px;height:24px}.pk{padding-block:3px}.nb{width:36px;height:36px}.chatin input{min-height:40px}.btn.sq{min-height:40px}.hr>span{padding-block:2px;min-height:25px;font-size:13px}
 .hbody{gap:7px;padding-top:9px}.hbody>p{font-size:14px;line-height:1.35}.hbody h1::after{margin-top:6px}.trio .btn{min-height:54px}.btn.big{min-height:52px}
 .orb{width:110px;height:110px}.orb::before{-webkit-mask:radial-gradient(circle,transparent 47px,#000 48px,#000 51px,transparent 52px);mask:radial-gradient(circle,transparent 47px,#000 48px,#000 51px,transparent 52px)}.orb .av{width:78px;height:78px}
 .seat{min-height:44px;padding-block:2px}.seat .av{width:32px;height:32px}.vs.n2 .seat{padding-block:6px;gap:3px}.vs.n2 .seat .av{width:46px;height:46px}.vs.n2 .seat em{display:none}.vs.n3 .seat{min-height:50px}.vs.n3 .seat .av{width:40px;height:40px}.tcol{gap:5px;padding:5px 6px 7px}.rcode>b{font-size:30px}.seg button{min-height:36px}.tables+.hint{display:none}
@@ -379,9 +381,11 @@ claude-share{display:block}claude-share[hidden]{display:none}.rcode claude-share
 @media(max-height:720px){.coderow{gap:9px;padding-block:4px}.coderow .dial{width:50px;height:62px;font-size:43px}.tele .clu input{height:46px}}
 @media(max-height:620px){.coderow{gap:6px;padding-block:0}.coderow .dial{width:42px;height:50px;font-size:35px}.tele{padding:10px 12px 11px;gap:4px}.tele .clu input{height:42px}}
 /* 键盘弹起来时只留三条线索 */
-#app.kb .hg:has(~.tele),#app.kb .coderow{display:none}#app.kb .tele{margin-block:auto;padding-block:8px;gap:2px}#app.kb .tele .clu input{height:42px}#app.kb .ctag{height:38px;min-height:38px}
+#app.kb .hg:has(~.tele),#app.kb .kwrow:has(~.tele),#app.kb .coderow{display:none}#app.kb .tele{margin-block:auto;padding-block:8px;gap:2px}#app.kb .tele .clu input{height:42px}#app.kb .ctag{height:38px;min-height:38px}
+@media(max-height:680px){.hg.old .hr>span{padding-block:2px;min-height:25px;font-size:13px}.rv .slip{min-height:38px;padding-block:2px}.rv{gap:5px}}
+@media(max-height:640px){.kwrow.top .kw{padding:4px 2px 6px;font-size:16px}.kwrow.top .kw small{font-size:22px;margin-bottom:1px}}
 @media(max-width:380px){.band:has(.cap) .ib.fs{display:none}}
-@media(max-height:480px){.hg:has(~.tele),.coderow{display:none}.tele{margin-block:auto}}
+@media(max-height:480px){.hg:has(~.tele),.kwrow:has(~.tele),.coderow{display:none}.tele{margin-block:auto}}
 </style>
 </head>
 <body>

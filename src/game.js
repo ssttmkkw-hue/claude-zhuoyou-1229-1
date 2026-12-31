@@ -87,6 +87,14 @@ function group(step){
   const hs=idx.filter(i=>!S.seats[GT][i].ai),ais=idx.filter(i=>S.seats[GT][i].ai),i=hs.length?hs[0]:idx[0];
   return{team:GT,idx,hs,ais,i,human:hs.length>0,seat:S.seats[GT][i]}}
 const tkey=step=>step==='decode'?'dtalk':'talk';
+/* 线索一公开，两队同时猜（step 是 guess）：本队解密，对手拦截，谁先交都行，都交了才揭晓。
+   服务器不把别队猜了什么发下来，只告诉大家交没交（dn） */
+const doneOf=p=>{const c=S.cur;return !!c&&(c.dn?!!c.dn[p]:!!(p==='decode'?c.dec:c.int))};
+const parts=()=>canIntercept()?['decode','intercept']:['decode'];
+/* 这一步我负责哪一份；加密的人、第一轮的对手、旁观的人没有 */
+const myPart=()=>{const M=me();if(!M||S.stage!=='play'||S.step!=='guess')return null;
+  const p=M.T===S.turn?'decode':'intercept';return parts().includes(p)&&group(p).idx.includes(M.i)?p:null};
+const todo=()=>{const p=myPart();return p&&!doneOf(p)?p:null};
 const humans=T=>S.seats[T].some(s=>!s.ai);
 const watching=()=>!S.mp&&!humans('R')&&!humans('B');
 const isHost=()=>SERVER?true:REMOTE?false:!S.mp||!!(R&&R.host);
@@ -224,18 +232,22 @@ function beginPlay(){S.stage='play';S.round=1;S.turn=S.first;go('encrypt');prewa
 /* 现在是不是该我动手 */
 function myMove(){const M=me();if(!M||S.stage!=='play')return false;
   if(S.step==='encrypt')return M.T===S.turn&&M.i===encI(S.turn);
-  if(S.step!=='decode'&&S.step!=='intercept')return false;
-  const g=group(S.step);return g.team===M.T&&g.idx.includes(M.i)}
+  return !!todo()}
 function closeStale(){if(['chat','talk','note'].includes(sheet)||(/^(board|review)/.test(sheet||'')&&myMove())){sheet=null;renderSheet()}}
 function go(step){
   S.step=step;S.err=null;S.st='';$('#toast').textContent='';closeStale();
   if(step==='encrypt'){AH=null;const x=preOf(S.turn);S.cur={code:x?x.code.slice():randCode(),clues:null,dec:null,int:null}}
-  if(step==='reveal'){delete S.cur.hold;settle()}
-  boardTab=null;save();render();toStage();if(step==='decode')ahead();runAI();
+  if(step==='reveal'){delete S.cur.hold;delete S.cur.sub;settle()}
+  if(S.mp)S.cur.due=Date.now()+limitOf(step);
+  boardTab=null;save();render();toStage();if(step==='guess')ahead();runAI();
   if(step==='reveal'){aiBanter();if(!isOver()&&!ended()&&S.round<S.opts.max)prewarm(S.turn,S.round+1)}
 }
-function afterEncrypt(){go('decode')}
-function afterDecode(){go(canIntercept()?'intercept':'reveal')}
+function afterEncrypt(){go('guess')}
+/* 交上一份答案；两份都齐了就揭晓 */
+function submit(p,code,why){const c=S.cur;if(!c||S.step!=='guess'||doneOf(p))return;
+  if(p==='decode'){c.dec=code;c.dwhy=why||''}else{c.int=code;delete c.ix}
+  if(c.sub)delete c.sub[p];
+  if(parts().every(doneOf))go('reveal');else{save();render()}}
 
 function settle(){
   const T=S.turn,O=OPP[T],c=S.cur,same=(a,b)=>!!a&&!!b&&a.join()===b.join();
@@ -455,7 +467,7 @@ async function aiGuess(T,own,clues=S.cur.clues,tier='default',folk=false,m,rd=S.
   return{code:randCode(),why:'AI 没给出明确答案，本次随机猜测'};
 }
 const deep=()=>S.opts.ai!=='quick',high=()=>S.opts.ai==='high';
-const talkBusy=()=>!!S.cur&&['talk','dtalk'].some(k=>(S.cur[k]||[]).some(m=>m.p));
+const talkBusy=p=>!!S.cur&&(p?[tkey(p)]:['talk','dtalk']).some(k=>(S.cur[k]||[]).some(m=>m.p));
 /* 讨论显示得紧凑些：不留空行，提议接在最后，只写三个数字（按 A、B、C 的顺序） */
 const abcText=t=>String(t||'').trim().replace(/\n\s*\n+/g,'\n').replace(/\s*提议\s*[:：]?\s*A?\s*([1-4])\s*[,，、·\-\s]*B?\s*([1-4])\s*[,，、·\-\s]*C?\s*([1-4])/g,'　提议 $1$2$3').replace(/^　/,'');
 /* 流式显示：只更新那一个气泡，不打断输入；房间里顺带把进度同步给其他人 */
@@ -512,7 +524,7 @@ async function aiBanter(){
 }
 /* 组里的 AI 应要求发言，几个 AI 轮流说 */
 async function aiSay(step,ask){
-  const T=S.turn,g=group(step),c=S.cur,key=tkey(step);if(!g.ais.length||!sample||talkBusy()||S.step!==step)return;
+  const T=S.turn,g=group(step),c=S.cur,key=tkey(step);if(!g.ais.length||!sample||talkBusy(step)||S.step!=='guess'||doneOf(step))return;
   c[key]=c[key]||[];
   const mate=S.seats[g.team][g.ais[c[key].filter(m=>m.ai).length%g.ais.length]],hn=g.hs.map(i=>S.seats[g.team][i].n).join('、');
   const tr=c[key].map(m=>`${m.who}：${m.text}`).join('\n');
@@ -532,10 +544,19 @@ function aiTask(){
   if(S.stage!=='play')return null;
   const T=S.turn,O=OPP[T];
   if(S.step==='encrypt'&&encOf(T).ai)return{who:`${encOf(T).n} 正在写线索`,run:async()=>{const x=preOf(T);let r=null;if(x&&x.code.join()===S.cur.code.join()){if(x.st)setStatus(x.st);r=await x.p}delete PRE[T];const t0=Date.now();if(!r)r=await aiEncrypt(T);if(Date.now()-t0<1500)await act2(3400);const c=S.cur;return()=>{c.clues=r.clues;c.note=r.note;AH={c,dec:null,int:null,pre:x&&x.dec||null};afterEncrypt()}}};
-  if(S.step!=='intercept'&&S.step!=='decode')return null;
-  const g=group(S.step);if(g.human)return null;
-  if(S.step==='intercept')return{who:`${TN[O]}正在截获`,run:async()=>{const c=S.cur;ahead();const x=AH&&AH.c===c&&AH.int;if(!x)throw new Error('还没连上');try{await playTalk(x,c)}catch(e){if(AH&&AH.int===x)AH.int=null;throw e}await holdReveal(c);return()=>{c.int=x.code||randCode();delete c.ix;go('reveal')}},guess:()=>{S.cur.int=randCode();go('reveal')}};
-  return{who:`${g.seat.n} 正在解读线索`,run:async()=>{const c=S.cur;ahead();const p=AH&&AH.c===c&&AH.dec;if(!p)throw new Error('还没连上');const[r]=await Promise.all([p,act2(4800)]);if(r.err){if(AH)AH.dec=null;throw r.err}return()=>{c.dec=r.code;c.dwhy=r.why||'';afterDecode()}},guess:()=>{S.cur.dec=randCode();afterDecode()}};
+  if(S.step!=='guess')return null;
+  /* 没有真人的一方由 AI 来猜，两边同时开工。单人局里，等玩家交了答案再播对手的讨论，不分心也不剧透 */
+  const need=parts().filter(p=>!doneOf(p)&&!group(p).human);if(!need.length)return null;
+  const c=S.cur,here=()=>{if(S.cur!==c)throw new Error('stale')};
+  const job={
+    decode:async()=>{const p=AH&&AH.c===c&&AH.dec;if(!p)throw new Error('还没连上');const[r]=await Promise.all([p,act2(4800)]);here();if(r.err){if(AH)AH.dec=null;throw r.err}submit('decode',r.code,r.why)},
+    intercept:async()=>{const x=AH&&AH.c===c&&AH.int;if(!x)throw new Error('还没连上');
+      if(!S.mp)while(group('decode').human&&!doneOf('decode')){await new Promise(r=>setTimeout(r,60));here()}
+      try{await playTalk(x,c)}catch(e){if(AH&&AH.int===x)AH.int=null;throw e}
+      if(!group('decode').human||doneOf('decode'))await holdReveal(c);here();submit('intercept',x.code||randCode())}};
+  return{who:need.includes('intercept')?`${TN[O]}正在截获`:`${group('decode').seat.n} 正在解读线索`,
+    run:async()=>{ahead();const rs=await Promise.allSettled(need.map(p=>job[p]())),bad=rs.find(r=>r.status==='rejected');if(bad)throw bad.reason;return()=>{}},
+    guess:()=>need.forEach(p=>submit(p,randCode()))};
 }
 /* AI 只在单人或房主的设备上运行 */
 async function runAI(){
@@ -559,30 +580,47 @@ function checkClues(raw,T){
     if(/[0-9０-９]/.test(cl[i]))return{i,m:`线索 ${ABC[i]} 里有数字，不允许`};
     if(cl[i].includes(w))return{i,m:`线索 ${ABC[i]} 直接用了密词「${w}」，换个说法`}}
   return cl}
-/* 房间里：在线的真人都看完了才进入下一步；第一个人点了以后最多再等 25 秒 */
+/* 房间里每一步都有倒计时：写线索 180 秒；猜密码第一轮 90 秒、第二轮 150 秒、之后 180 秒；揭晓后 90 秒自动进入下一步 */
+const LIMIT={off:20e3,encrypt:18e4,guess:[9e4,15e4,18e4],reveal:9e4};
+function limitOf(k){const v=(SERVER&&SERVER.limit||{})[k];if(v)return v;const d=LIMIT[k];return Array.isArray(d)?d[Math.min(S.round,d.length)-1]:d}
 const HUMANS=()=>S.seats.R.concat(S.seats.B).filter(s=>!s.ai);
+/* 在线的真人都点了继续，就不等倒计时 */
 function ready(uid){
   if(!S.mp||!uid)return next();
-  const c=S.cur;c.rdy=c.rdy||[];if(!c.rdy.includes(uid))c.rdy.push(uid);if(!c.rdyAt)c.rdyAt=Date.now();
+  const c=S.cur;c.rdy=c.rdy||[];if(!c.rdy.includes(uid))c.rdy.push(uid);
   if(!readyGo()){save();render()}
 }
-function readyGo(){const c=S.cur;if(!S.mp||S.stage!=='play'||S.step!=='reveal'||!c||!c.rdy)return false;
-  if(HUMANS().every(s=>c.rdy.includes(s.uid)||online(s.uid)===false)||Date.now()-c.rdyAt>25e3){next();return true}return false}
-/* 房间里：轮到的真人掉线 20 秒，或太久没动，AI 代打这一步，座位还是他的 */
-const LIMIT={off:20e3,encrypt:24e4,decode:18e4,intercept:18e4};
+function readyGo(){const c=S.cur;if(!S.mp||S.stage!=='play'||S.step!=='reveal'||!c)return false;
+  const hs=HUMANS(),on=hs.filter(s=>online(s.uid)!==false),r=c.rdy||[];
+  if((r.length&&on.every(s=>r.includes(s.uid)))||(c.due&&Date.now()>c.due)){next();return true}return false}
+/* 时间到了，或者该动手的人全都掉线 20 秒：选好的答案直接交上去，没选好就由 AI 代打这一次，座位还是他们的 */
 let W={k:''};
 function watchdog(){
-  if(!isHost()||!S||!S.mp||S.stage!=='play')return;
+  if(!isHost()||!S||!S.mp||S.stage!=='play'||!S.cur)return;
+  const c=S.cur,T=S.turn,k=stepKey(),now=Date.now();
+  if(W.k!==k)W={k,off:{},wait:{},n:{},idle:W.idle};
+  /* 一个人都不在时停表，回来接着算 */
+  if(SERVER&&!SERVER.anyone()){W.idle=W.idle||now;return}
+  if(!c.due){c.due=now+limitOf(S.step);save()}
+  if(W.idle){c.due+=now-W.idle;W.idle=0;save();render()}
   if(S.step==='reveal'){readyGo();return}
-  if(!S.cur||S.cur.sub||sampleState!=='ok'||(SERVER&&!SERVER.anyone()))return;
-  const T=S.turn,step=S.step,s=step==='encrypt'?encOf(T):group(step).seat;if(!s||s.ai)return;
-  const k=stepKey(),now=Date.now();if(W.k!==k)W={k,t0:now,off:0};
-  const on=online(s.uid);if(on===false){if(!W.off)W.off=now}else W.off=0;
-  const lim=SERVER&&SERVER.limit||LIMIT;if(!((W.off&&now-W.off>lim.off)||(now-W.t0>lim[step]&&HUMANS().filter(x=>online(x.uid)!==false).length>1)))return;
-  const c=S.cur,tier=deep()?'complex':'default';c.sub=s.n;save();render();
-  const same=()=>S.cur===c&&stepKey()===k;
-  (step==='encrypt'?aiEncrypt(T):aiGuess(T,step==='decode',c.clues,tier,false,s.m)).then(r=>{if(!same()||(step==='encrypt'?c.clues:step==='decode'?c.dec:c.int))return;delete c.sub;
-    if(step==='encrypt'){c.clues=r.clues;c.note=r.note;return afterEncrypt()}if(step==='decode'){c.dec=r.code;c.dwhy=r.why||'';return afterDecode()}c.int=r.code;go('reveal')},()=>{if(same()){delete c.sub;W={k:''};save();render()}});
+  const late=now>c.due,enc=S.step==='encrypt';
+  for(const p of enc?['encrypt']:parts()){
+    if(S.cur!==c||stepKey()!==k)return;
+    const g=enc?null:group(p),hs=enc?[encOf(T)].filter(s=>!s.ai):g.hs.map(i=>S.seats[g.team][i]);
+    if(!hs.length||(!enc&&doneOf(p))||(c.sub&&c.sub[p]))continue;
+    if(hs.every(s=>online(s.uid)===false))W.off[p]=W.off[p]||now;else W.off[p]=0;
+    if(!(late||(W.off[p]&&now-W.off[p]>limitOf('off')))||now<(W.wait[p]||0))continue;
+    const pk=enc?null:okCode(((c.pk||{})[g.team]||{}).v);
+    if(pk){submit(p,pk);continue}
+    if(!enc&&(W.n[p]||0)>1){submit(p,randCode());continue}
+    if(sampleState!=='ok')continue;
+    const who=enc?hs[0].n:TN[g.team];c.sub={...c.sub,[p]:`${late?'时间到':who+'掉线了'}，AI 替${late?who:'他们'}${enc?'写线索':'猜这一次'}`};save();render();
+    const live=()=>S.cur===c&&stepKey()===k&&!(enc?c.clues:doneOf(p));
+    (enc?aiEncrypt(T):aiGuess(T,p==='decode',c.clues,deep()?'complex':'default',false,hs[0].m)).then(r=>{if(!live())return;
+      if(enc){delete c.sub;c.clues=r.clues;c.note=r.note;return afterEncrypt()}submit(p,r.code,p==='decode'?r.why:'')},
+      ()=>{if(live()){delete c.sub[p];W.wait[p]=Date.now()+5e3;W.n[p]=(W.n[p]||0)+1;save();render()}});
+  }
 }
 /* 所有对局内的操作都走这里。seat 是操作人的座位；单人和房主直接执行，其他人的操作由房主或服务器收到后执行 */
 function applyAct(seat,a){
@@ -591,14 +629,17 @@ function applyAct(seat,a){
   if(a.t==='next'){if(S.step==='reveal')ready(S.seats[seat.T][seat.i].uid);return}
   if(a.t==='encrypt'){if(S.step!=='encrypt'||seat.T!==T||seat.i!==encI(T))return;
     const cl=checkClues(a.clues,T);if(!Array.isArray(cl))return;c.clues=cl;return afterEncrypt()}
-  if(S.step!=='decode'&&S.step!=='intercept')return;
-  const step=S.step,g=group(step),key=tkey(step);if(g.team!==seat.T||!g.idx.includes(seat.i))return;
-  if(a.t==='guess'){const code=okCode(a.code);if(!code||seat.i!==g.i)return;
-    if(step==='decode'){c.dec=code;return afterDecode()}c.int=code;return go('reveal')}
+  if(S.step!=='guess')return;
+  const step=seat.T===T?'decode':'intercept',g=group(step),key=tkey(step);if(!parts().includes(step)||doneOf(step)||!g.idx.includes(seat.i))return;
+  /* 同队真人共用一份答案：谁改了大家都看得到，谁都能交 */
+  if(a.t==='pick'){const v=Array.isArray(a.v)&&a.v.length===3?a.v.map(n=>[1,2,3,4].includes(n)?n:0):null;if(!v)return;
+    const o=(c.pk||{})[seat.T];c.pk={...c.pk,[seat.T]:{v,u:S.seats[seat.T][seat.i].uid||'',n:(o?o.n:0)+1}};save();return render()}
+  if(a.t==='guess'){const code=okCode(a.code);if(code)submit(step,code);return}
   if(a.t==='say'||a.t==='ask'){
+    if(S.mp&&!g.ais.length)return;
     if(a.t==='say'){const v=String(a.text||'').trim().slice(0,200);if(!v)return;(c[key]=c[key]||[]).push({who:name,team:seat.T,i:seat.i,text:v})}
     const pick=okCode(a.pick);save();render();
-    if(g.ais.length&&(a.t==='ask'||g.hs.length===1))aiSay(step,pick?`${name} 目前在界面上选的是 ${pick.join(',')}。`:'');
+    if(g.ais.length)aiSay(step,pick?`${name} 目前在界面上选的是 ${pick.join(',')}。`:'');
   }
 }
 function act(a){const M=me();if(!M)return;a.k=stepKey();if(REMOTE||(S.mp&&!isHost()))return sendAct(a);applyAct(M,a)}

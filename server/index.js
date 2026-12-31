@@ -49,12 +49,12 @@ wss.on('connection', (ws, q) => {
       const uid = crypto.createHash('sha256').update('jiema:' + m.token).digest('hex').slice(0, 14);
       me = sessions.get(uid) || { uid, room: null }; if (me.ws && me.ws !== ws) me.ws.close(4000);
       me.ws = ws; me.seen = now; sessions.set(uid, me);
-      ws.send(JSON.stringify({ t: 'welcome', uid, room: me.room ? me.room.id : null, info: info() }));
+      ws.send(JSON.stringify({ t: 'welcome', now: Date.now(), uid, room: me.room ? me.room.id : null, info: info() }));
       if (me.room) me.room.back(uid);
       return;
     }
     if (me.ws !== ws) return;
-    if (m.t === 'ping') return ws.send('{"t":"pong"}');
+    if (m.t === 'ping') return ws.send(`{"t":"pong","now":${now}}`);
     const say = t => ws.send(JSON.stringify({ t: 'toast', m: t }));
     if (m.t === 'act') return me.room && me.room.act(me.uid, m.a);
     if (m.t === 'cmd') return me.room && me.room.cmd(me.uid, m.a, m.d);

@@ -15,6 +15,13 @@ function viewFor(S, uid) {
     const open = over || watch || S.step === 'reveal', enc = T === S.turn && i === (S.round - 1) % S.seats[S.turn].length;
     v.cur = { ...c, code: open || enc ? c.code : null, dec: open ? c.dec : null, int: open ? c.int : null, note: open && see(S.turn) ? c.note : '', dwhy: open && see(S.turn) ? c.dwhy : '' };
     delete v.cur.ix;
+    if (S.step === 'guess') {
+      /* 两队同时猜：只说交没交，不说猜了什么；同队共用的选号只给同队看；自己还没交时，看不到另一队在说什么 */
+      const can = S.round > 1 || S.opts.first === 'none' || (S.opts.first === 'red' && S.turn !== S.first);
+      v.cur.dn = { decode: !!c.dec, intercept: !!c.int };
+      v.cur.pk = T && c.pk && c.pk[T] ? { [T]: c.pk[T] } : undefined;
+      if (!open && T) { const own = T === S.turn; if (own ? !enc && !c.dec : can && !c.int) v.cur[own ? 'talk' : 'dtalk'] = []; }
+    }
   }
   return v;
 }

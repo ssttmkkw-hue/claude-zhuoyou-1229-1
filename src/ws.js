@@ -22,7 +22,7 @@ async function wsBoot(){
 function wsOpen(){clearTimeout(wsT);heard=Date.now();
   const c=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
   c.onopen=()=>{c.send(JSON.stringify({t:'hello',token:token(),code:lsGet(CODE,'')}));sentHello=true};
-  c.onmessage=e=>{if(c!==ws)return;heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(x){return}wsMsg(m)};
+  c.onmessage=e=>{if(c!==ws)return;heard=Date.now();let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.now)CLK=m.now-Date.now();wsMsg(m)};
   c.onclose=e=>{if(c!==ws)return;sentHello=false;if(e.code===4000){net='none';sampleState='none';toast('这局已在另一个页面打开');return render()}
     if(e.code===4001){net='code';render();return openSheet('code')}
     /* 掉线自动重连：0.8 秒起，最多 8 秒 */
