@@ -580,9 +580,9 @@ function checkClues(raw,T){
     if(/[0-9０-９]/.test(cl[i]))return{i,m:`线索 ${ABC[i]} 里有数字，不允许`};
     if(cl[i].includes(w))return{i,m:`线索 ${ABC[i]} 直接用了密词「${w}」，换个说法`}}
   return cl}
-/* 房间里每一步都有倒计时：写线索 180 秒；猜密码第一轮 90 秒、第二轮 150 秒、之后 180 秒；揭晓后 90 秒自动进入下一步 */
-const LIMIT={off:20e3,encrypt:18e4,guess:[9e4,15e4,18e4],reveal:9e4};
-function limitOf(k){const v=(SERVER&&SERVER.limit||{})[k];if(v)return v;const d=LIMIT[k];return Array.isArray(d)?d[Math.min(S.round,d.length)-1]:d}
+/* 房间里每一步都有倒计时：写线索 180 秒；猜密码 180 秒；揭晓后 90 秒自动进入下一步 */
+const LIMIT={off:20e3,encrypt:18e4,guess:18e4,reveal:9e4};
+const limitOf=k=>(SERVER&&SERVER.limit||{})[k]||LIMIT[k];
 const HUMANS=()=>S.seats.R.concat(S.seats.B).filter(s=>!s.ai);
 /* 在线的真人都点了继续，就不等倒计时 */
 function ready(uid){
